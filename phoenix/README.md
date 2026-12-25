@@ -9,14 +9,15 @@ a thin iframe host. See `/` for the full picture.
   `config/dev.exs`), assets.
 * `mix phx.server` (or `iex -S mix phx.server`) — starts on
   [`localhost:4000`](http://localhost:4000).
-* `/people`, `/organizations`, `/positions` require a signed-in Google
+* `/people`, `/organizations`, `/positions` require a signed-in
   account, with a three-tier role on top (`:admin`/`:hr`/`:viewer`)
   — any role can view, only `:admin`/`:hr` can edit;
-  `/users` (admin-only) manages everyone's role. New users default to
-  `:viewer` — promote the first admin by hand once, via remote console
-  (exact command). `config/dev.exs` has placeholder
-  `GOOGLE_CLIENT_*` values so the app boots and `/sign-in` renders
-  without any setup, but the actual Google redirect needs a real OAuth
+  `/users` (admin-only) makes accounts and manages everyone's role; the
+  first admin comes from `ADMIN_EMAIL=… mix run -e
+  'App.Release.create_admin()'` (in a release: `bin/create_admin`), and in
+  development `/dev/sign-in` signs in as anybody. Signing in with the
+  organisation's service (`OIDC_*`) or Google is switched on in Settings;
+  Google needs a real OAuth
   client: create one at [Google Cloud Console](https://console.cloud.google.com)
   (APIs & Services → Credentials → OAuth client ID, Web application), set
   `GOOGLE_CLIENT_ID`/`GOOGLE_CLIENT_SECRET` env vars, and register

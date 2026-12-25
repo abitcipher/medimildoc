@@ -75,7 +75,9 @@ defmodule AppWeb.Layouts do
       variant="shadow"
       padding="small"
       link={~p"/"}
-      name="HR Admin"
+      name={AppWeb.Brand.name()}
+      image={AppWeb.Brand.logo_path()}
+      image_class="h-9 rounded bg-white p-0.5"
       nav_wrapper_class="flex flex-nowrap items-center gap-2 [&>a]:mb-0 [&>div:last-child]:ml-auto"
     >
       <:start_content :if={@current_user}>

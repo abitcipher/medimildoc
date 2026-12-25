@@ -7,6 +7,9 @@
 # General application configuration
 import Config
 
+# Assent's own JWT code knows neither ES256 nor the other curves organisations sign with.
+config :assent, jwt_adapter: Assent.JWTAdapter.JOSE
+
 config :cinder, default_theme: AppWeb.Cinder.Theme
 
 # every Cinder.collection's filter panel collapses to a

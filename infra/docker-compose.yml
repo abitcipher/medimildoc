@@ -156,12 +156,18 @@ services:
       # (App.Accounts.User) — unrelated to
       # SHEETS_SHARED_SECRET above. `openssl rand -base64 48` or similar.
       TOKEN_SIGNING_SECRET: ${TOKEN_SIGNING_SECRET:?set TOKEN_SIGNING_SECRET in .env}
-      # Google Cloud Console OAuth client (APIs & Services -> Credentials)
-      # for the same login — see infra/README.md. Authorized redirect URI
-      # must be https://${PHX_HOST}/auth/user/google/callback exactly.
-      GOOGLE_CLIENT_ID: ${GOOGLE_CLIENT_ID:?set GOOGLE_CLIENT_ID in .env}
-      GOOGLE_CLIENT_SECRET: ${GOOGLE_CLIENT_SECRET:?set GOOGLE_CLIENT_SECRET in .env}
-      GOOGLE_REDIRECT_URI: ${GOOGLE_REDIRECT_URI:?set GOOGLE_REDIRECT_URI in .env}
+      # Optional ways to sign in, each switched on in the app's Settings
+      # (infra/README.md → Signing in): the organisation's own service
+      # (OpenID Connect) and Google.
+      OIDC_ISSUER: ${OIDC_ISSUER:-}
+      OIDC_CLIENT_ID: ${OIDC_CLIENT_ID:-}
+      OIDC_CLIENT_SECRET: ${OIDC_CLIENT_SECRET:-}
+      GOOGLE_CLIENT_ID: ${GOOGLE_CLIENT_ID:-}
+      GOOGLE_CLIENT_SECRET: ${GOOGLE_CLIENT_SECRET:-}
+      GOOGLE_REDIRECT_URI: ${GOOGLE_REDIRECT_URI:-}
+      # The product's name here; a logo: BRAND_LOGO_FILE, a mounted file.
+      BRAND_NAME: ${BRAND_NAME:-}
+      BRAND_LOGO_FILE: ${BRAND_LOGO_FILE:-}
       PHX_HOST: ${PHX_HOST:?set PHX_HOST in .env}
       # docs/design/access-control-phase1.md  — true only while in
       # development/testing; unset or false before go-live.

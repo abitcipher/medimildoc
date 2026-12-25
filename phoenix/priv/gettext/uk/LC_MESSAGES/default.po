@@ -45,8 +45,8 @@ msgstr "Призначення видалено"
 msgid "Assignment updated"
 msgstr "Призначення оновлено"
 
-#: lib/app_web/components/layouts.ex:277
-#: lib/app_web/components/layouts.ex:292
+#: lib/app_web/components/layouts.ex:279
+#: lib/app_web/components/layouts.ex:294
 #, elixir-autogen, elixir-format
 msgid "Attempting to reconnect"
 msgstr "Спроба повторного з'єднання"
@@ -63,7 +63,7 @@ msgstr "Штатне звання"
 #: lib/app_web/components/person_list_sections.ex:122
 #: lib/app_web/components/person_list_sections.ex:247
 #: lib/app_web/components/person_list_sections.ex:354
-#: lib/app_web/components/record_components.ex:619
+#: lib/app_web/components/record_components.ex:629
 #: lib/app_web/components/sheet_plan.ex:113
 #: lib/app_web/live/care_providers_live/index.ex:197
 #: lib/app_web/live/incidents_live.ex:118
@@ -72,7 +72,8 @@ msgstr "Штатне звання"
 #: lib/app_web/live/organizations_live/index.ex:260
 #: lib/app_web/live/people_live/edit.ex:61
 #: lib/app_web/live/positions_live/index.ex:251
-#: lib/app_web/live/users_live/index.ex:601
+#: lib/app_web/live/users_live/index.ex:558
+#: lib/app_web/live/users_live/index.ex:791
 #, elixir-autogen, elixir-format
 msgid "Cancel"
 msgstr "Скасувати"
@@ -114,6 +115,7 @@ msgstr "Не вдалося видалити запис: %{reason}"
 #: lib/app_web/live/people_live/new.ex:56
 #: lib/app_web/live/positions_live/index.ex:267
 #: lib/app_web/live/positions_live/index.ex:278
+#: lib/app_web/live/users_live/index.ex:556
 #, elixir-autogen, elixir-format
 msgid "Create"
 msgstr "Створити"
@@ -204,6 +206,7 @@ msgstr "Тип"
 #: lib/app_web/live/organizations_live/index.ex:208
 #: lib/app_web/live/people_list_component.ex:131
 #: lib/app_web/live/people_live/index.ex:59
+#: lib/app_web/live/users_live/index.ex:540
 #: lib/app_web/schema_text.ex:0
 #, elixir-autogen, elixir-format
 msgid "Name"
@@ -372,8 +375,8 @@ msgstr "Видалити цей запис?"
 #: lib/app_web/components/person_list_sections.ex:245
 #: lib/app_web/components/person_list_sections.ex:336
 #: lib/app_web/components/person_list_sections.ex:352
-#: lib/app_web/components/record_components.ex:601
-#: lib/app_web/components/record_components.ex:616
+#: lib/app_web/components/record_components.ex:611
+#: lib/app_web/components/record_components.ex:626
 #: lib/app_web/live/care_providers_live/index.ex:179
 #: lib/app_web/live/care_providers_live/index.ex:195
 #: lib/app_web/live/file_plan_live.ex:389
@@ -386,7 +389,7 @@ msgstr "Видалити цей запис?"
 #: lib/app_web/live/people_live/edit.ex:60
 #: lib/app_web/live/positions_live/index.ex:231
 #: lib/app_web/live/positions_live/index.ex:249
-#: lib/app_web/live/users_live/index.ex:598
+#: lib/app_web/live/users_live/index.ex:788
 #, elixir-autogen, elixir-format
 msgid "Save"
 msgstr "Зберегти"
@@ -397,9 +400,10 @@ msgstr "Зберегти"
 msgid "Save assignment"
 msgstr "Зберегти призначення"
 
-#: lib/app_web/components/layouts.ex:101
-#: lib/app_web/controllers/page_html/home.html.heex:42
-#: lib/app_web/live/sign_in_live.ex:44
+#: lib/app_web/components/layouts.ex:103
+#: lib/app_web/controllers/page_html/home.html.heex:51
+#: lib/app_web/live/sign_in_live.ex:49
+#: lib/app_web/live/sign_in_live.ex:261
 #, elixir-autogen, elixir-format
 msgid "Sign in"
 msgstr "Увійти"
@@ -409,7 +413,7 @@ msgstr "Увійти"
 msgid "Sign out"
 msgstr "Вийти"
 
-#: lib/app_web/components/layouts.ex:284
+#: lib/app_web/components/layouts.ex:286
 #, elixir-autogen, elixir-format
 msgid "Something went wrong!"
 msgstr "Щось пішло не так!"
@@ -436,15 +440,15 @@ msgstr "Назва"
 
 #: lib/app_web/components/core_components.ex:823
 #: lib/app_web/live/users_live/index.ex:28
-#: lib/app_web/live/users_live/index.ex:200
-#: lib/app_web/live/users_live/index.ex:291
-#: lib/app_web/live/users_live/index.ex:432
-#: lib/app_web/live/users_live/index.ex:459
+#: lib/app_web/live/users_live/index.ex:270
+#: lib/app_web/live/users_live/index.ex:372
+#: lib/app_web/live/users_live/index.ex:622
+#: lib/app_web/live/users_live/index.ex:649
 #, elixir-autogen, elixir-format
 msgid "Users"
 msgstr "Користувачі"
 
-#: lib/app_web/components/layouts.ex:269
+#: lib/app_web/components/layouts.ex:271
 #, elixir-autogen, elixir-format
 msgid "We can't find the internet"
 msgstr "Не вдалося знайти з'єднання з інтернетом"
@@ -568,8 +572,6 @@ msgstr "Номер"
 #: lib/app_web/live/people_live/index.ex:66
 #: lib/app_web/live/sheets_record_row_component.ex:416
 #: lib/app_web/live/sheets_record_row_component.ex:467
-#: lib/app_web/live/sign_in_live.ex:125
-#: lib/app_web/live/sign_in_live.ex:213
 #: lib/app_web/schema_text.ex:0
 #, elixir-autogen, elixir-format
 msgid "PersonID"
@@ -656,7 +658,7 @@ msgstr "Логотип"
 msgid "Minimize sidebar"
 msgstr "Згорнути бічну панель"
 
-#: lib/app_web/components/layouts.ex:85
+#: lib/app_web/components/layouts.ex:87
 #, elixir-autogen, elixir-format
 msgid "Toggle navigation"
 msgstr "Перемкнути навігацію"
@@ -706,8 +708,9 @@ msgstr "Запис"
 msgid "Resource"
 msgstr "Ресурс"
 
-#: lib/app_web/live/users_live/index.ex:325
-#: lib/app_web/live/users_live/index.ex:524
+#: lib/app_web/live/users_live/index.ex:406
+#: lib/app_web/live/users_live/index.ex:551
+#: lib/app_web/live/users_live/index.ex:714
 #, elixir-autogen, elixir-format
 msgid "Role"
 msgstr "Роль"
@@ -718,9 +721,9 @@ msgid "Viewer"
 msgstr "Переглядач"
 
 #: lib/app_web/live/sidebar_layout_live.ex:80
-#: lib/app_web/live/users_live/index.ex:363
-#: lib/app_web/live/users_live/index.ex:439
-#: lib/app_web/live/users_live/index.ex:552
+#: lib/app_web/live/users_live/index.ex:447
+#: lib/app_web/live/users_live/index.ex:629
+#: lib/app_web/live/users_live/index.ex:742
 #, elixir-autogen, elixir-format
 msgid "Access profiles"
 msgstr "Профілі доступу"
@@ -790,7 +793,7 @@ msgstr "Один рядок на кожен медичний, перевіроч
 #: lib/app_web/live/duty_roster_live.ex:330
 #: lib/app_web/live/leave_calendar_live.ex:204
 #: lib/app_web/live/registers_live.ex:242
-#: lib/app_web/live/users_live/index.ex:328
+#: lib/app_web/live/users_live/index.ex:409
 #: lib/app_web/sheet_card.ex:51
 #, elixir-autogen, elixir-format
 msgid "Person"
@@ -805,7 +808,7 @@ msgstr "Причина"
 
 #: lib/app_web/live/access_log_live/index.ex:130
 #: lib/app_web/live/deputies_admin_component.ex:118
-#: lib/app_web/live/users_live/index.ex:311
+#: lib/app_web/live/users_live/index.ex:392
 #: lib/app_web/schema_text.ex:0
 #, elixir-autogen, elixir-format
 msgid "User"
@@ -1011,6 +1014,7 @@ msgstr "Рівень допуску"
 #: lib/app_web/live/org_graph_live.ex:742
 #: lib/app_web/live/people_live/show.ex:1020
 #: lib/app_web/live/sheets_live.ex:426
+#: lib/app_web/live/users_live/index.ex:591
 #, elixir-autogen, elixir-format
 msgid "Close"
 msgstr "Закрити"
@@ -1143,7 +1147,7 @@ msgstr "Обмеження по службі"
 msgid "Edit %{kind}"
 msgstr "Редагувати: %{kind}"
 
-#: lib/app_web/components/record_components.ex:630
+#: lib/app_web/components/record_components.ex:640
 #, elixir-autogen, elixir-format
 msgid "Edit: %{kind}"
 msgstr "Редагування: %{kind}"
@@ -1405,7 +1409,7 @@ msgstr "Код звання НАТО: OR-1…OR-9 для рядового і с�
 msgid "New value"
 msgstr "Нове значення"
 
-#: lib/app_web/components/record_components.ex:633
+#: lib/app_web/components/record_components.ex:643
 #, elixir-autogen, elixir-format
 msgid "New: %{kind}"
 msgstr "Новий запис: %{kind}"
@@ -2047,12 +2051,12 @@ msgstr "незабаром спливає"
 msgid "since %{date}"
 msgstr "з %{date}"
 
-#: lib/app_web/live/users_live/index.ex:202
+#: lib/app_web/live/users_live/index.ex:272
 #, elixir-autogen, elixir-format
 msgid "A user's access is their role plus any access profiles. Choose Edit access to change it."
 msgstr "Доступ користувача — це його роль плюс профілі доступу. Щоб змінити, натисніть «Змінити доступ»."
 
-#: lib/app_web/live/users_live/index.ex:481
+#: lib/app_web/live/users_live/index.ex:671
 #, elixir-autogen, elixir-format
 msgid "Access for %{email}"
 msgstr "Доступ для %{email}"
@@ -2062,27 +2066,27 @@ msgstr "Доступ для %{email}"
 msgid "Access log, change conflicts"
 msgstr "Журнал доступу, конфлікти змін"
 
-#: lib/app_web/live/users_live/index.ex:632
+#: lib/app_web/live/users_live/index.ex:822
 #, elixir-autogen, elixir-format
 msgid "Can change:"
 msgstr "Може змінювати:"
 
-#: lib/app_web/live/users_live/index.ex:628
+#: lib/app_web/live/users_live/index.ex:818
 #, elixir-autogen, elixir-format
 msgid "Can see:"
 msgstr "Бачить:"
 
-#: lib/app_web/live/users_live/index.ex:544
+#: lib/app_web/live/users_live/index.ex:734
 #, elixir-autogen, elixir-format
 msgid "Development setting: currently sees all data."
 msgstr "Налаштування розробки: зараз бачить усі дані."
 
-#: lib/app_web/live/users_live/index.ex:380
+#: lib/app_web/live/users_live/index.ex:477
 #, elixir-autogen, elixir-format
 msgid "Edit access"
 msgstr "Змінити доступ"
 
-#: lib/app_web/live/users_live/index.ex:381
+#: lib/app_web/live/users_live/index.ex:478
 #, elixir-autogen, elixir-format
 msgid "Edit access for %{email}"
 msgstr "Змінити доступ для %{email}"
@@ -2112,7 +2116,7 @@ msgstr "Люди, підрозділи, посади, звичайні кадр�
 msgid "Security clearance status"
 msgstr "Статус допуску"
 
-#: lib/app_web/live/users_live/index.ex:137
+#: lib/app_web/live/users_live/index.ex:207
 #, elixir-autogen, elixir-format
 msgid "Updated access for %{email}."
 msgstr "Доступ для %{email} оновлено."
@@ -2127,18 +2131,18 @@ msgstr "Користувачі та їхній доступ"
 msgid "Vetting records"
 msgstr "Записи перевірок"
 
-#: lib/app_web/live/users_live/index.ex:388
-#: lib/app_web/live/users_live/index.ex:389
+#: lib/app_web/live/users_live/index.ex:485
+#: lib/app_web/live/users_live/index.ex:486
 #, elixir-autogen, elixir-format
 msgid "You can't change your own access here"
 msgstr "Власний доступ тут змінити не можна"
 
-#: lib/app_web/live/users_live/index.ex:488
+#: lib/app_web/live/users_live/index.ex:678
 #, elixir-autogen, elixir-format
 msgid "can change"
 msgstr "може змінювати"
 
-#: lib/app_web/live/users_live/index.ex:485
+#: lib/app_web/live/users_live/index.ex:675
 #, elixir-autogen, elixir-format
 msgid "can see"
 msgstr "бачить"
@@ -2261,17 +2265,17 @@ msgstr "Хто може входити і що кожен може бачити 
 msgid "Who opened sensitive records, and when."
 msgstr "Хто і коли відкривав чутливі записи."
 
-#: lib/app_web/live/users_live/index.ex:493
+#: lib/app_web/live/users_live/index.ex:683
 #, elixir-autogen, elixir-format
 msgid "Linked person"
 msgstr "Пов'язана особа"
 
-#: lib/app_web/live/users_live/index.ex:340
+#: lib/app_web/live/users_live/index.ex:421
 #, elixir-autogen, elixir-format
 msgid "Not linked to a person"
 msgstr "Не пов'язано з особою"
 
-#: lib/app_web/live/users_live/index.ex:519
+#: lib/app_web/live/users_live/index.ex:709
 #, elixir-autogen, elixir-format
 msgid "Same email: %{name}"
 msgstr "Та сама пошта: %{name}"
@@ -2281,18 +2285,18 @@ msgstr "Та сама пошта: %{name}"
 msgid "Sign-in account linked to this person"
 msgstr "Обліковий запис для входу, пов'язаний з цією особою"
 
-#: lib/app_web/live/users_live/index.ex:495
+#: lib/app_web/live/users_live/index.ex:685
 #, elixir-autogen, elixir-format
 msgid "The person this account belongs to. Their unit and clearance limit what unit-scoped profiles can see."
 msgstr "Особа, якій належить цей обліковий запис. Її підрозділ і допуск обмежують, що бачать профілі з областю «підрозділ»."
 
-#: lib/app_web/live/users_live/index.ex:500
+#: lib/app_web/live/users_live/index.ex:690
 #, elixir-autogen, elixir-format
 msgid "— not linked —"
 msgstr "— не пов'язано —"
 
-#: lib/app_web/live/users_live/index.ex:455
-#: lib/app_web/live/users_live/index.ex:580
+#: lib/app_web/live/users_live/index.ex:645
+#: lib/app_web/live/users_live/index.ex:770
 #, elixir-autogen, elixir-format
 msgid "Only for people in their unit and the units below it"
 msgstr "Лише для людей у їхньому підрозділі та підпорядкованих"
@@ -2388,53 +2392,53 @@ msgstr "діє"
 msgid "e.g. casualty treated at Role 2, needs allergy check"
 msgstr "напр. поранений у Role 2, потрібна перевірка алергій"
 
-#: lib/app_web/live/users_live/index.ex:247
+#: lib/app_web/live/users_live/index.ex:328
 #, elixir-autogen, elixir-format
 msgid "Another administrator has to approve your request"
 msgstr "Ваш запит має схвалити інший адміністратор"
 
 #: lib/app_web/live/documents_live/show.ex:642
-#: lib/app_web/live/users_live/index.ex:260
+#: lib/app_web/live/users_live/index.ex:341
 #, elixir-autogen, elixir-format
 msgid "Approve"
 msgstr "Схвалити"
 
-#: lib/app_web/live/users_live/index.ex:109
+#: lib/app_web/live/users_live/index.ex:172
 #, elixir-autogen, elixir-format
 msgid "Approved and applied."
 msgstr "Схвалено і застосовано."
 
-#: lib/app_web/live/users_live/index.ex:249
+#: lib/app_web/live/users_live/index.ex:330
 #, elixir-autogen, elixir-format
 msgid "Awaiting another approver"
 msgstr "Очікує іншого затверджувача"
 
-#: lib/app_web/live/users_live/index.ex:573
+#: lib/app_web/live/users_live/index.ex:763
 #, elixir-autogen, elixir-format
 msgid "Granting it needs a second approver"
 msgstr "Надання потребує другого затверджувача"
 
-#: lib/app_web/live/users_live/index.ex:269
+#: lib/app_web/live/users_live/index.ex:350
 #, elixir-autogen, elixir-format
 msgid "Reject"
 msgstr "Відхилити"
 
-#: lib/app_web/live/users_live/index.ex:110
+#: lib/app_web/live/users_live/index.ex:173
 #, elixir-autogen, elixir-format
 msgid "Request rejected."
 msgstr "Запит відхилено."
 
-#: lib/app_web/live/users_live/index.ex:241
+#: lib/app_web/live/users_live/index.ex:322
 #, elixir-autogen, elixir-format
 msgid "Requested by %{email}"
 msgstr "Запит від %{email}"
 
-#: lib/app_web/live/users_live/index.ex:144
+#: lib/app_web/live/users_live/index.ex:214
 #, elixir-autogen, elixir-format
 msgid "Saved for %{email}. Waiting for a second approver: %{access}."
 msgstr "Збережено для %{email}. Очікує другого затверджувача: %{access}."
 
-#: lib/app_web/live/users_live/index.ex:212
+#: lib/app_web/live/users_live/index.ex:293
 #, elixir-autogen, elixir-format
 msgid "Waiting for approval"
 msgstr "Очікують схвалення"
@@ -2595,12 +2599,12 @@ msgstr "Немає у списку — збережено як текст"
 msgid "Suggestions are unavailable"
 msgstr "Підказки недоступні"
 
-#: lib/app_web/components/layouts.ex:140
+#: lib/app_web/components/layouts.ex:142
 #, elixir-autogen, elixir-format
 msgid "KATOTTH codifier of Ukraine"
 msgstr "Кодифікатор КАТОТТГ"
 
-#: lib/app_web/components/layouts.ex:138
+#: lib/app_web/components/layouts.ex:140
 #, elixir-autogen, elixir-format
 msgid "Reference data:"
 msgstr "Довідкові дані:"
@@ -3275,7 +3279,7 @@ msgstr "належить до: %{record}"
 msgid "— none —"
 msgstr "— немає —"
 
-#: lib/app_web/components/layouts.ex:144
+#: lib/app_web/components/layouts.ex:146
 #, elixir-autogen, elixir-format
 msgid "Clinical:"
 msgstr "Клінічні дані:"
@@ -4899,13 +4903,13 @@ msgstr "Перевірити наявні дані"
 msgid "Checked %{checked} items; %{found} new incidents."
 msgstr "Перевірено записів: %{checked}; нових інцидентів: %{found}."
 
-#: lib/app_web/live/settings_live.ex:82
-#: lib/app_web/live/settings_live.ex:96
+#: lib/app_web/live/settings_live.ex:139
+#: lib/app_web/live/settings_live.ex:153
 #, elixir-autogen, elixir-format
 msgid "Data consistency checks (FSDC)"
 msgstr "Перевірки узгодженості даних (FSDC)"
 
-#: lib/app_web/live/settings_live.ex:32
+#: lib/app_web/live/settings_live.ex:45
 #, elixir-autogen, elixir-format
 msgid "Data consistency checks are off"
 msgstr "Перевірки узгодженості даних вимкнено"
@@ -4915,7 +4919,7 @@ msgstr "Перевірки узгодженості даних вимкнено"
 msgid "Data consistency checks are off (Settings). Rules are kept but not evaluated."
 msgstr "Перевірки узгодженості даних вимкнено (Налаштування). Правила збережено, але не застосовуються."
 
-#: lib/app_web/live/settings_live.ex:31
+#: lib/app_web/live/settings_live.ex:44
 #, elixir-autogen, elixir-format
 msgid "Data consistency checks are on"
 msgstr "Перевірки узгодженості даних увімкнено"
@@ -5006,8 +5010,8 @@ msgid "Rules are decision graphs (GoRules JDM). Block refuses the action, flag s
 msgstr "Правила — це графи рішень (GoRules JDM). «Блокувати» відхиляє дію, «позначити» зберігає й позначає, «спостерігати» лише фіксує; кожне порушення — інцидент."
 
 #: lib/app_web/components/core_components.ex:816
-#: lib/app_web/live/settings_live.ex:12
-#: lib/app_web/live/settings_live.ex:78
+#: lib/app_web/live/settings_live.ex:13
+#: lib/app_web/live/settings_live.ex:135
 #, elixir-autogen, elixir-format
 msgid "Settings"
 msgstr "Налаштування"
@@ -5027,7 +5031,7 @@ msgstr "Налаштування системи."
 msgid "The identity document was entered after this examination."
 msgstr "Документ, що посвідчує особу, внесено після цього обстеження."
 
-#: lib/app_web/live/settings_live.ex:84
+#: lib/app_web/live/settings_live.ex:141
 #, elixir-autogen, elixir-format
 msgid "When on, the rules on the Rules page are checked whenever records are saved and documents are sent or signed; violations become incidents."
 msgstr "Коли увімкнено, правила зі сторінки «Правила» перевіряються під час збереження записів і надсилання чи підписання документів; порушення стають інцидентами."
@@ -5744,6 +5748,7 @@ msgid "Document"
 msgstr "Документ"
 
 #: lib/app_web/live/notifications_live.ex:247
+#: lib/app_web/live/users_live/index.ex:528
 #: lib/app_web/schema_text.ex:0
 #, elixir-autogen, elixir-format
 msgid "E-mail"
@@ -5831,8 +5836,9 @@ msgstr "Людей — за ім’ям, Person ID або ел. поштою; д
 
 #: lib/app_web/live/file_plan_live.ex:230
 #: lib/app_web/live/notifications_live.ex:95
-#: lib/app_web/live/settings_live.ex:50
-#: lib/app_web/live/settings_live.ex:66
+#: lib/app_web/live/settings_live.ex:71
+#: lib/app_web/live/settings_live.ex:87
+#: lib/app_web/live/settings_live.ex:96
 #, elixir-autogen, elixir-format
 msgid "Saved"
 msgstr "Збережено"
@@ -6705,7 +6711,7 @@ msgstr "Відсутні цього місяця"
 msgid "Conflicts"
 msgstr "Конфлікти"
 
-#: lib/app_web/live/settings_live.ex:53
+#: lib/app_web/live/settings_live.ex:74
 #, elixir-autogen, elixir-format
 msgid "Enter a whole number from 1 to 100."
 msgstr "Введіть ціле число від 1 до 100."
@@ -6738,8 +6744,8 @@ msgstr "Календар відпусток"
 msgid "Mo"
 msgstr "Пн"
 
-#: lib/app_web/live/settings_live.ex:102
-#: lib/app_web/live/settings_live.ex:120
+#: lib/app_web/live/settings_live.ex:159
+#: lib/app_web/live/settings_live.ex:177
 #, elixir-autogen, elixir-format
 msgid "Most of a unit away at once"
 msgstr "Найбільша частка підрозділу у відсутності одночасно"
@@ -6766,7 +6772,7 @@ msgstr "У цьому підрозділі ніхто не призначени�
 msgid "Nobody is away this month."
 msgstr "Цього місяця ніхто не відсутній."
 
-#: lib/app_web/live/settings_live.ex:104
+#: lib/app_web/live/settings_live.ex:161
 #, elixir-autogen, elixir-format
 msgid "On the leave calendar and on leave requests: more people away on a day than this share of the unit is a conflict. One person may always be away."
 msgstr "У календарі відпусток і в рапортах на відпустку: якщо в день відсутні більше людей, ніж ця частка підрозділу, це конфлікт. Одна особа може бути відсутня завжди."
@@ -7005,7 +7011,7 @@ msgstr[0] "ще %{count}"
 msgstr[1] "ще %{count}"
 msgstr[2] "ще %{count}"
 
-#: lib/app_web/components/layouts.ex:185
+#: lib/app_web/components/layouts.ex:187
 #: lib/app_web/controllers/page_html.ex:38
 #, elixir-autogen, elixir-format
 msgid "%{count} overdue"
@@ -7014,7 +7020,7 @@ msgstr[0] "%{count} прострочене"
 msgstr[1] "%{count} прострочені"
 msgstr[2] "%{count} прострочених"
 
-#: lib/app_web/live/settings_live.ex:130
+#: lib/app_web/live/settings_live.ex:258
 #, elixir-autogen, elixir-format
 msgid "A document waiting for someone to approve or sign it is overdue after this many days; it is then marked in their tasks and on the start page."
 msgstr "Документ, що чекає на погодження чи підпис, стає простроченим після стількох днів; тоді його позначено в завданнях виконавця та на стартовій сторінці."
@@ -7024,13 +7030,13 @@ msgstr "Документ, що чекає на погодження чи під�
 msgid "All tasks"
 msgstr "Усі завдання"
 
-#: lib/app_web/live/settings_live.ex:128
-#: lib/app_web/live/settings_live.ex:146
+#: lib/app_web/live/settings_live.ex:256
+#: lib/app_web/live/settings_live.ex:274
 #, elixir-autogen, elixir-format
 msgid "Days to approve or sign"
 msgstr "Днів на погодження чи підпис"
 
-#: lib/app_web/live/settings_live.ex:69
+#: lib/app_web/live/settings_live.ex:90
 #, elixir-autogen, elixir-format
 msgid "Enter a whole number from 1 to 60."
 msgstr "Введіть ціле число від 1 до 60."
@@ -7076,7 +7082,7 @@ msgstr "підписати"
 msgid "%{action} for %{name}"
 msgstr "%{action} замість %{name}"
 
-#: lib/app_web/components/layouts.ex:183
+#: lib/app_web/components/layouts.ex:185
 #, elixir-autogen, elixir-format
 msgid "%{count} task waiting"
 msgid_plural "%{count} tasks waiting"
@@ -8863,7 +8869,7 @@ msgid "Record card in the sheet"
 msgstr "Картка в таблиці"
 
 #: lib/app_web/live/sidebar_layout_live.ex:76
-#: lib/app_web/live/users_live/index.ex:420
+#: lib/app_web/live/users_live/index.ex:610
 #, elixir-autogen, elixir-format
 msgid "Roles"
 msgstr "Ролі"
@@ -9059,18 +9065,13 @@ msgstr "Усі події"
 msgid "Any severity"
 msgstr "Будь-яка важливість"
 
-#: lib/app_web/live/users_live/index.ex:354
-#, elixir-autogen, elixir-format
-msgid "Asked for a link, no password set yet"
-msgstr "Посилання запитано, пароль ще не встановлено"
-
-#: lib/app_web/live/sign_in_live.ex:80
+#: lib/app_web/live/sign_in_live.ex:85
 #, elixir-autogen, elixir-format
 msgid "At least %{count} characters."
 msgstr "Щонайменше %{count} символів."
 
-#: lib/app_web/live/sign_in_live.ex:111
-#: lib/app_web/live/sign_in_live.ex:137
+#: lib/app_web/live/sign_in_live.ex:122
+#: lib/app_web/live/sign_in_live.ex:149
 #, elixir-autogen, elixir-format
 msgid "Back to sign-in"
 msgstr "Назад до входу"
@@ -9079,11 +9080,6 @@ msgstr "Назад до входу"
 #, elixir-autogen, elixir-format
 msgid "Confirm"
 msgstr "Підтвердити"
-
-#: lib/app_web/live/my_data_live.ex:145
-#, elixir-autogen, elixir-format
-msgid "Confirm by signing in with Google again"
-msgstr "Підтвердити повторним входом через Google"
 
 #: lib/app_web/live/my_data_live.ex:130
 #, elixir-autogen, elixir-format
@@ -9113,20 +9109,15 @@ msgstr "Події системи: входи та облікові записи
 msgid "Everything the system holds about you: your details, posts and records of every kind. Opening sensitive records here is in the access log, as anywhere. Downloads need a fresh confirmation."
 msgstr "Усе, що система зберігає про вас: ваші дані, посади й записи всіх видів. Перегляд чутливих записів тут, як і скрізь, потрапляє до журналу доступу. Для завантаження потрібне свіже підтвердження."
 
-#: lib/app_web/live/sign_in_live.ex:237
+#: lib/app_web/live/sign_in_live.ex:268
 #, elixir-autogen, elixir-format
 msgid "First sign-in or forgot the password?"
 msgstr "Перший вхід або забули пароль?"
 
-#: lib/app_web/live/sign_in_live.ex:120
+#: lib/app_web/live/sign_in_live.ex:131
 #, elixir-autogen, elixir-format
 msgid "For the first sign-in, or if you forgot the password: a link to set it goes to the e-mail address on your contact record."
 msgstr "Для першого входу або якщо ви забули пароль: посилання для його встановлення надійде на адресу електронної пошти з ваших контактних даних."
-
-#: lib/app_web/live/sign_in_live.ex:107
-#, elixir-autogen, elixir-format
-msgid "If this PersonID can sign in, a link to set the password was sent to the contact address on its record. The link works once, for 30 minutes."
-msgstr "Якщо з цим PersonID можна увійти, посилання для встановлення пароля надіслано на контактну адресу з його даних. Посилання діє один раз, 30 хвилин."
 
 #: lib/app_web/live/events_live/index.ex:255
 #, elixir-autogen, elixir-format
@@ -9143,7 +9134,7 @@ msgstr "Ключові й критичні події надходять до о
 msgid "Link to set my PersonID password (e-mail if none chosen)"
 msgstr "Посилання для встановлення пароля PersonID (е-пошта, якщо нічого не вибрано)"
 
-#: lib/app_web/live/users_live/index.ex:426
+#: lib/app_web/live/users_live/index.ex:616
 #, elixir-autogen, elixir-format
 msgid "Made for a PersonID sign-in: only the person's own data. Give Viewer or higher to see others."
 msgstr "Для входу за PersonID: лише власні дані людини. Щоб бачити інших, надайте роль «Перегляд» або вищу."
@@ -9161,7 +9152,7 @@ msgstr "Мої дані"
 msgid "Never in the app: the link signs you in"
 msgstr "Ніколи в застосунку: посилання виконує вхід"
 
-#: lib/app_web/live/sign_in_live.ex:156
+#: lib/app_web/live/sign_in_live.ex:168
 #, elixir-autogen, elixir-format
 msgid "New password"
 msgstr "Новий пароль"
@@ -9181,12 +9172,13 @@ msgstr "Важлива"
 msgid "Off: nothing is written except switching the log or publishing on or off, which is always written with who did it."
 msgstr "Вимкнено: нічого не записується, окрім увімкнення чи вимкнення журналу або публікації — це записується завжди, з тим, хто це зробив."
 
-#: lib/app_web/live/sign_in_live.ex:245
+#: lib/app_web/live/sign_in_live.ex:276
 #, elixir-autogen, elixir-format
 msgid "Other ways to sign in"
 msgstr "Інші способи входу"
 
-#: lib/app_web/live/sign_in_live.ex:225
+#: lib/app_web/live/sign_in_live.ex:251
+#: lib/app_web/live/users_live/index.ex:506
 #, elixir-autogen, elixir-format
 msgid "Password"
 msgstr "Пароль"
@@ -9201,7 +9193,7 @@ msgstr "Особа (власні дані)"
 msgid "Publish to subscribers"
 msgstr "Публікувати підписникам"
 
-#: lib/app_web/live/users_live/index.ex:299
+#: lib/app_web/live/users_live/index.ex:380
 #, elixir-autogen, elixir-format
 msgid "Roles and profiles"
 msgstr "Ролі та профілі"
@@ -9211,63 +9203,48 @@ msgstr "Ролі та профілі"
 msgid "Saved."
 msgstr "Збережено."
 
-#: lib/app_web/live/sign_in_live.ex:136
+#: lib/app_web/live/sign_in_live.ex:148
 #, elixir-autogen, elixir-format
 msgid "Send the link"
 msgstr "Надіслати посилання"
 
-#: lib/app_web/live/sign_in_live.ex:42
+#: lib/app_web/live/sign_in_live.ex:47
 #, elixir-autogen, elixir-format
 msgid "Set or reset password"
 msgstr "Встановити або скинути пароль"
 
-#: lib/app_web/live/sign_in_live.ex:183
+#: lib/app_web/live/sign_in_live.ex:195
 #, elixir-autogen, elixir-format
 msgid "Set password and sign in"
 msgstr "Встановити пароль і увійти"
 
-#: lib/app_web/live/sign_in_live.ex:43
+#: lib/app_web/live/sign_in_live.ex:48
 #: lib/app_web/notify_labels.ex:21
 #, elixir-autogen, elixir-format
 msgid "Set your password"
 msgstr "Встановіть пароль"
 
-#: lib/app_web/live/sign_in_live.ex:198
+#: lib/app_web/live/sign_in_live.ex:221
 #, elixir-autogen, elixir-format
 msgid "Sign in with Google"
 msgstr "Увійти через Google"
 
-#: lib/app_web/live/sign_in_live.ex:235
-#, elixir-autogen, elixir-format
-msgid "Sign in with PersonID"
-msgstr "Увійти за PersonID"
-
-#: lib/app_web/live/users_live/index.ex:345
+#: lib/app_web/live/users_live/index.ex:426
 #, elixir-autogen, elixir-format
 msgid "Sign-in"
 msgstr "Вхід"
-
-#: lib/app_web/controllers/auth_controller.ex:143
-#, elixir-autogen, elixir-format
-msgid "Sign-in failed. Please try again."
-msgstr "Не вдалося увійти. Спробуйте ще раз."
 
 #: lib/app_web/components/core_components.ex:811
 #, elixir-autogen, elixir-format
 msgid "Sign-ins and other system events; publishing them to subscribers."
 msgstr "Входи та інші події системи; їх публікація підписникам."
 
-#: lib/app_web/live/sign_in_live.ex:103
-#, elixir-autogen, elixir-format
-msgid "Signing in with a PersonID is switched off."
-msgstr "Вхід за PersonID вимкнено."
-
 #: lib/app_web/controllers/my_data_controller.ex:35
 #, elixir-autogen, elixir-format
 msgid "The download link has expired. Confirm again."
 msgstr "Посилання для завантаження застаріло. Підтвердьте ще раз."
 
-#: lib/app_web/controllers/auth_controller.ex:130
+#: lib/app_web/controllers/auth_controller.ex:133
 #, elixir-autogen, elixir-format
 msgid "The link has expired or was used already. Ask for a new one."
 msgstr "Посилання застаріло або вже використане. Запитайте нове."
@@ -9277,12 +9254,12 @@ msgstr "Посилання застаріло або вже використан
 msgid "The links work for five minutes."
 msgstr "Посилання діють п’ять хвилин."
 
-#: lib/app_web/live/sign_in_live.ex:169
+#: lib/app_web/live/sign_in_live.ex:181
 #, elixir-autogen, elixir-format
 msgid "The same password again"
 msgstr "Той самий пароль ще раз"
 
-#: lib/app_web/live/sign_in_live.ex:81
+#: lib/app_web/live/sign_in_live.ex:86
 #, elixir-autogen, elixir-format
 msgid "The two passwords differ."
 msgstr "Паролі не збігаються."
@@ -9292,7 +9269,7 @@ msgstr "Паролі не збігаються."
 msgid "Too many attempts. Try later."
 msgstr "Забагато спроб. Спробуйте пізніше."
 
-#: lib/app_web/controllers/auth_controller.ex:167
+#: lib/app_web/controllers/auth_controller.ex:202
 #, elixir-autogen, elixir-format
 msgid "Too many failed attempts. Try again in 15 minutes."
 msgstr "Забагато невдалих спроб. Спробуйте за 15 хвилин."
@@ -9307,22 +9284,17 @@ msgstr "Попередження"
 msgid "What the system holds about you, to read and download."
 msgstr "Що система зберігає про вас — переглянути й завантажити."
 
-#: lib/app_web/controllers/auth_controller.ex:114
-#, elixir-autogen, elixir-format
-msgid "Wrong PersonID or password."
-msgstr "Неправильний PersonID або пароль."
-
 #: lib/app_web/live/my_data_live.ex:85
 #, elixir-autogen, elixir-format
 msgid "Wrong password."
 msgstr "Неправильний пароль."
 
-#: lib/app_web/controllers/auth_controller.ex:64
+#: lib/app_web/controllers/auth_controller.ex:67
 #, elixir-autogen, elixir-format
 msgid "You are now signed in"
 msgstr "Ви увійшли"
 
-#: lib/app_web/controllers/auth_controller.ex:159
+#: lib/app_web/controllers/auth_controller.ex:194
 #, elixir-autogen, elixir-format
 msgid "You are now signed out"
 msgstr "Ви вийшли"
@@ -9332,12 +9304,141 @@ msgstr "Ви вийшли"
 msgid "Your account is not linked to a person."
 msgstr "Ваш обліковий запис не пов’язаний з особою."
 
-#: lib/app_web/controllers/auth_controller.ex:63
+#: lib/app_web/controllers/auth_controller.ex:66
 #, elixir-autogen, elixir-format
 msgid "Your password is set. You are signed in."
 msgstr "Пароль встановлено. Ви увійшли."
 
-#: lib/app_web/live/sign_in_live.ex:201
+#: lib/app_web/live/sign_in_live.ex:227
 #, elixir-autogen, elixir-format
 msgid "or"
 msgstr "або"
+
+#: lib/app_web/live/settings_live.ex:192
+#, elixir-autogen, elixir-format
+msgid "A button on the sign-in page for people who already have an account here with the same e-mail address. Names and access stay as set here."
+msgstr "Кнопка на сторінці входу для тих, хто вже має тут обліковий запис із тією самою адресою. Імена й доступ лишаються такими, як задано тут."
+
+#: lib/app_web/live/users_live/index.ex:88
+#, elixir-autogen, elixir-format
+msgid "Account created for %{email}."
+msgstr "Обліковий запис для %{email} створено."
+
+#: lib/app_web/live/sign_in_live.ex:114
+#, elixir-autogen, elixir-format
+msgid "Asking for a password link is switched off. Ask an administrator."
+msgstr "Запит посилання для пароля вимкнено. Зверніться до адміністратора."
+
+#: lib/app_web/live/users_live/index.ex:429
+#, elixir-autogen, elixir-format
+msgid "Company account"
+msgstr "Обліковий запис організації"
+
+#: lib/app_web/live/my_data_live.ex:145
+#, elixir-autogen, elixir-format
+msgid "Confirm by signing in again"
+msgstr "Підтвердити повторним входом"
+
+#: lib/app_web/live/users_live/index.ex:577
+#, elixir-autogen, elixir-format
+msgid "Give this link to %{email}: with it they set their password. It works once, for 24 hours, and is shown only now."
+msgstr "Передайте це посилання для %{email}: за ним встановлюють пароль. Воно діє один раз протягом 24 годин і показується лише зараз."
+
+#: lib/app_web/live/sign_in_live.ex:118
+#, elixir-autogen, elixir-format
+msgid "If this account can sign in, a link to set the password was sent to its contact address. The link works once, for 30 minutes."
+msgstr "Якщо цей обліковий запис може входити, посилання для встановлення пароля надіслано на його контактну адресу. Посилання діє один раз протягом 30 хвилин."
+
+#: lib/app_web/live/settings_live.ex:212
+#, elixir-autogen, elixir-format
+msgid "Its name on the button"
+msgstr "Її назва на кнопці"
+
+#: lib/app_web/live/users_live/index.ex:464
+#: lib/app_web/live/users_live/index.ex:588
+#, elixir-autogen, elixir-format
+msgid "Link to set a password"
+msgstr "Посилання для встановлення пароля"
+
+#: lib/app_web/live/users_live/index.ex:466
+#, elixir-autogen, elixir-format
+msgid "Link to set a password for %{email}"
+msgstr "Посилання для встановлення пароля для %{email}"
+
+#: lib/app_web/live/users_live/index.ex:283
+#: lib/app_web/live/users_live/index.ex:520
+#, elixir-autogen, elixir-format
+msgid "New account"
+msgstr "Новий обліковий запис"
+
+#: lib/app_web/live/users_live/index.ex:438
+#, elixir-autogen, elixir-format
+msgid "No password set yet"
+msgstr "Пароль ще не встановлено"
+
+#: lib/app_web/live/settings_live.ex:200
+#: lib/app_web/live/settings_live.ex:236
+#, elixir-autogen, elixir-format
+msgid "Not set up on this server: %{names}."
+msgstr "Не налаштовано на цьому сервері: %{names}."
+
+#: lib/app_web/live/settings_live.ex:244
+#, elixir-autogen, elixir-format
+msgid "Password links by request"
+msgstr "Посилання для пароля за запитом"
+
+#: lib/app_web/live/settings_live.ex:246
+#, elixir-autogen, elixir-format
+msgid "People ask for a link to set their password on the sign-in page, with their PersonID or e-mail; it goes to their contact address. When off, only administrators give links."
+msgstr "Люди запитують посилання для встановлення пароля на сторінці входу за PersonID або електронною адресою; воно надходить на їхню контактну адресу. Якщо вимкнено, посилання дають лише адміністратори."
+
+#: lib/app_web/live/sign_in_live.ex:136
+#: lib/app_web/live/sign_in_live.ex:238
+#, elixir-autogen, elixir-format
+msgid "PersonID or e-mail"
+msgstr "PersonID або електронна адреса"
+
+#: lib/app_web/live/sign_in_live.ex:212
+#, elixir-autogen, elixir-format
+msgid "Sign in with %{service}"
+msgstr "Увійти через %{service}"
+
+#: lib/app_web/live/sign_in_live.ex:211
+#, elixir-autogen, elixir-format
+msgid "Sign in with the company account"
+msgstr "Увійти з обліковим записом організації"
+
+#: lib/app_web/live/settings_live.ex:186
+#, elixir-autogen, elixir-format
+msgid "Signing in"
+msgstr "Вхід"
+
+#: lib/app_web/live/settings_live.ex:190
+#, elixir-autogen, elixir-format
+msgid "The company's sign-in service"
+msgstr "Служба входу організації"
+
+#: lib/app_web/live/settings_live.ex:228
+#, elixir-autogen, elixir-format
+msgid "The same with Google accounts: only for people who already have an account here."
+msgstr "Те саме з обліковими записами Google: лише для тих, хто вже має тут обліковий запис."
+
+#: lib/app_web/controllers/auth_controller.ex:151
+#, elixir-autogen, elixir-format
+msgid "The sign-in service does not answer. Try again in a minute, or sign in with your password here."
+msgstr "Служба входу не відповідає. Спробуйте ще раз за хвилину або увійдіть тут зі своїм паролем."
+
+#: lib/app_web/plugs/external_login.ex:28
+#, elixir-autogen, elixir-format
+msgid "This way to sign in is switched off."
+msgstr "Цей спосіб входу вимкнено."
+
+#: lib/app_web/controllers/auth_controller.ex:117
+#, elixir-autogen, elixir-format
+msgid "Wrong sign-in name or password."
+msgstr "Неправильне ім'я для входу або пароль."
+
+#: lib/app_web/controllers/auth_controller.ex:156
+#, elixir-autogen, elixir-format
+msgid "You could not be signed in. Ask an administrator whether you have an account here."
+msgstr "Не вдалося увійти. Запитайте адміністратора, чи маєте ви тут обліковий запис."

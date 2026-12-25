@@ -22,7 +22,7 @@ defmodule App.Accounts.PersonLogin do
   @doc "Handles a request for `input` (a PersonID as typed) from `ip`. Always `:ok`."
   @spec request(String.t(), String.t()) :: :ok
   def request(input, ip) do
-    login = normalize(input)
+    login = login_id(input)
     digest = Digest.digest(login)
     {outcome, user} = outcome(login, digest, ip)
 
@@ -38,6 +38,25 @@ defmodule App.Accounts.PersonLogin do
   @doc "A PersonID as stored, however it was typed (`AAAA-BBBB-CCCC`, lower case, spaces)."
   @spec normalize(String.t() | nil) :: String.t()
   def normalize(input), do: PersonId.unformat(input || "")
+
+  @doc """
+  What was typed as the sign-in name, as the account's `login_id`: a
+  PersonID, or the account's e-mail address. An unknown address stays as
+  typed, so it is refused like any wrong name.
+  """
+  @spec login_id(String.t() | nil) :: String.t()
+  def login_id(input) do
+    if address?(input) do
+      case User.by_email(input) do
+        %User{login_id: login} when not is_nil(login) -> to_string(login)
+        _ -> input |> String.trim() |> String.downcase()
+      end
+    else
+      normalize(input)
+    end
+  end
+
+  defp address?(input), do: is_binary(input) and String.contains?(input, "@")
 
   defp outcome(login, digest, ip) do
     cond do
@@ -55,14 +74,33 @@ defmodule App.Accounts.PersonLogin do
   defp throttled?(key, limit, window),
     do: Throttle.locked_until(key) != nil or Throttle.fail(key, limit + 1, window) != :ok
 
+  # By its address: the account an administrator made; no new one comes from it.
   defp send_link(login) do
+    if address?(login), do: send_to_account(login), else: send_to_person(login)
+  end
+
+  defp send_to_account(login) do
+    case User |> Ash.Query.filter(login_id == ^login) |> Ash.read_one!(authorize?: false) do
+      nil ->
+        {"unknown", nil}
+
+      user ->
+        request_link(login)
+        {"sent", user}
+    end
+  end
+
+  defp request_link(login) do
+    User
+    |> Ash.Query.for_read(:request_password_reset_token, %{login_id: login})
+    |> Ash.read!(authorize?: false)
+  end
+
+  defp send_to_person(login) do
     with {:person, %Person{} = person} <- {:person, person(login)},
          {:email, email} when is_binary(email) <- {:email, contact_email(person)},
          {:ok, user} <- account(person, email) do
-      User
-      |> Ash.Query.for_read(:request_password_reset_token, %{login_id: person.person_id})
-      |> Ash.read!(authorize?: false)
-
+      request_link(user.login_id)
       {"sent", user}
     else
       {:person, nil} -> {"unknown", nil}
@@ -107,13 +145,15 @@ defmodule App.Accounts.PersonLogin do
   # conflict: an administrator links them.
   defp account(person, email) do
     case User |> Ash.Query.filter(person_id == ^person.id) |> Ash.read_one!(authorize?: false) do
-      %User{login_id: nil} = user ->
-        user
-        |> Ash.Changeset.for_update(:set_login_id, %{login_id: person.person_id})
-        |> Ash.update(authorize?: false)
-
       %User{} = user ->
-        {:ok, user}
+        # Also one that signed in with its address so far: that keeps working.
+        if to_string(user.login_id) == person.person_id do
+          {:ok, user}
+        else
+          user
+          |> Ash.Changeset.for_update(:set_login_id, %{login_id: person.person_id})
+          |> Ash.update(authorize?: false)
+        end
 
       nil ->
         create(person, email)

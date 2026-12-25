@@ -7,7 +7,7 @@ defmodule AppWeb.MyDataLive do
 
   Downloading needs a fresh confirmation: the password (an account with
   one) or a sign-in within the last five minutes (also the way for a
-  Google-only account). Five wrong passwords in 15 minutes stop
+  account without a password). Five wrong passwords in 15 minutes stop
   confirming for 15 minutes. Once confirmed, the links carry a signed
   token valid for five minutes (`AppWeb.MyDataController`).
   """
@@ -141,8 +141,8 @@ defmodule AppWeb.MyDataLive do
             <span :if={@confirm_error} class="text-sm text-error">{@confirm_error}</span>
           </form>
           <div :if={is_nil(@confirmed_until) and not @password?} class="text-sm">
-            <a href={~p"/me/confirm-google"} id="confirm-google" class="btn btn-sm">
-              {gettext("Confirm by signing in with Google again")}
+            <a href={~p"/me/confirm-sign-in"} id="confirm-sign-in" class="btn btn-sm">
+              {gettext("Confirm by signing in again")}
             </a>
           </div>
         </section>

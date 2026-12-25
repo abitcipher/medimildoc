@@ -35,7 +35,8 @@ ssh root@<server> "DEPLOY_PUBKEY='$(cat ~/.ssh/hrda_deploy.pub)' bash -s" < infr
 SSH_KEY=~/.ssh/hrda_deploy infra/deploy.sh hrda@hrda.artcomplect.com
 ```
 
-After the first deploy, fill in `GOOGLE_CLIENT_ID`/`GOOGLE_CLIENT_SECRET`
+After the first deploy, make the first administrator
+(`docker compose exec app bin/create_admin E-MAIL`, see Signing in below)
 and copy `SHEETS_SHARED_SECRET` into the Apps Script project (section 3),
 then `docker compose up -d app` in `/opt/medimildoc/infra`. Back up
 `CLOAK_KEY` off the server.
@@ -121,11 +122,40 @@ in every blank:
 | `SECRET_KEY_BASE` | `openssl rand -base64 48` (or `mix phx.gen.secret` if you have Elixir locally) |
 | `SHEETS_SHARED_SECRET` | `openssl rand -base64 32` — **must match** the value you set as the `SHARED_SECRET` script property in the Apps Script project (Project Settings → Script properties). See `apps_script/README.md`. |
 | `TOKEN_SIGNING_SECRET` | `openssl rand -base64 48` — signs login sessions for the standalone forms UI (`/people`, `/organizations`, `/positions`). Unrelated to `SHEETS_SHARED_SECRET` above — see the note in `.env.example`. |
-| `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET` | From [Google Cloud Console](https://console.cloud.google.com) → APIs & Services → Credentials → Create Credentials → OAuth client ID (Web application). |
-| `GOOGLE_REDIRECT_URI` | `https://<PHX_HOST>/auth/` (**the router's `/auth` prefix plus a trailing slash, both required** — confirmed live: missing either crashes the app on the first `/auth/user/google` request) — the resulting callback URL, `https://<PHX_HOST>/auth/user/google/callback`, is what you add as an **Authorized redirect URI** on that OAuth client. |
+| `OIDC_ISSUER`, `OIDC_CLIENT_ID`, `OIDC_CLIENT_SECRET` | Optional: the organisation's own sign-in service, see Signing in below. |
+| `BRAND_NAME`, `BRAND_LOGO_FILE` | Optional: the name and the logo (a PNG or SVG file inside the container) shown instead of "HR Admin". |
+| `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET` | Optional. From [Google Cloud Console](https://console.cloud.google.com) → APIs & Services → Credentials → Create Credentials → OAuth client ID (Web application). |
+| `GOOGLE_REDIRECT_URI` | Empty means `https://<PHX_HOST>/auth/` (**the router's `/auth` prefix plus a trailing slash, both required** — confirmed live: missing either crashes the app on the first `/auth/user/google` request) — the resulting callback URL, `https://<PHX_HOST>/auth/user/google/callback`, is what you add as an **Authorized redirect URI** on that OAuth client. |
 
-The forms UI (`/people`, `/organizations`, `/positions`) requires a signed-in
-Google account to view at all — "just authenticated vs not", no roles yet
+### Signing in
+
+Everybody signs in to an account that exists here; no way of signing in
+creates one.
+
+- **Passwords** always work: with the e-mail address or the PersonID.
+  Administrators make accounts on `/users` ("New account") and pass on the
+  link shown there, with which the owner sets the password (once, within
+  24 hours). A person with an e-mail address in their contact record can
+  also ask for a link on the sign-in page (Settings → "Password links by
+  request").
+- **The first administrator**, and the way back in when nobody can:
+
+  ```bash
+  docker compose exec app bin/create_admin admin@example.org "Name"
+  ```
+
+- **The organisation's service** (OpenID Connect; with Kanidm the issuer is
+  `https://<host>/oauth2/openid/<client>`): allow the redirect address
+  `https://<PHX_HOST>/auth/user/oidc/callback` there, set the three `OIDC_*`
+  variables, restart the app, then switch it on in Settings → Signing in.
+  Tokens must be signed with ES256. The first sign-in links the service's
+  person to the account with the same verified e-mail address; after that
+  the service's own identifier counts.
+- **Google** works the same way (`GOOGLE_*`) and is off by default. An
+  installation that relied on it: switch it on in Settings after the
+  update, or give people password links; new Google users no longer get an
+  account by themselves.
+
 The embedded `/sheets` sidebar route is unaffected: it
 authenticates via its separate HMAC token, not this login.
 
@@ -429,10 +459,8 @@ $DC exec app /app/bin/app rpc "App.Release.verify_rules()"
 $DC down                                     # stop (volumes kept)
 ```
 
-Google sign-in needs an OAuth client with the redirect
-`http://localhost:5085/auth/user/google/callback`; without it, sign in on
-the dev server (`mix phx.server`, `/dev/sign-in`) or mint a session
-(tools and checks).
+To sign in: `$DC exec app bin/create_admin admin@example.org` and open the
+link it prints, or use the dev server (`mix phx.server`, `/dev/sign-in`).
 
 ## Go-live checklist (before real personal data)
 

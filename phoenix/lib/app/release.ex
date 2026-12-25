@@ -5,6 +5,7 @@ defmodule App.Release do
   """
   @app :app
 
+  alias App.Accounts.User
   alias App.Demo.Export
   alias App.Documents.Backfill
   alias App.People.{RecordDates, RecordMigrations}
@@ -111,6 +112,34 @@ defmodule App.Release do
   def rollback(repo, version) do
     load_app()
     {:ok, _, _} = Ecto.Migrator.with_repo(repo, &Ecto.Migrator.run(&1, :down, to: version))
+  end
+
+  @doc """
+  An administrator's account for `ADMIN_EMAIL` (and `ADMIN_NAME`), and a
+  link to set its password, printed once (`bin/create_admin`). An existing
+  account becomes an administrator's again.
+  """
+  def create_admin do
+    start_app()
+    email = System.fetch_env!("ADMIN_EMAIL")
+    # Empty when not given: stored as no name.
+    name = System.get_env("ADMIN_NAME")
+
+    user =
+      case User.by_email(email) do
+        nil ->
+          User
+          |> Ash.Changeset.for_create(:create_account, %{email: email, name: name, role: :admin})
+          |> Ash.create!(authorize?: false)
+
+        user ->
+          user
+          |> Ash.Changeset.for_update(:update_access, %{role: :admin})
+          |> Ash.update!(authorize?: false)
+      end
+
+    IO.puts("Administrator: #{user.email}")
+    IO.puts("Set the password (once, within 24 hours): #{App.Accounts.password_link(user, nil)}")
   end
 
   @doc """

@@ -1,6 +1,6 @@
 defmodule AppWeb.Plugs.NormalizeLoginId do
   @moduledoc """
-  The PersonID typed into the password sign-in form, as stored
+  The PersonID or e-mail typed into the password sign-in form, as stored
   (docs/design/events-and-person-login.md): the app shows it as
   `AAAA-BBBB-CCCC`, the account holds the bare code, and the strategy
   compares them as they are. Only for the sign-in POST.
@@ -16,7 +16,7 @@ defmodule AppWeb.Plugs.NormalizeLoginId do
   def call(%{method: "POST", path_info: ["auth", "user", "password", "sign_in"]} = conn, _opts) do
     case conn.params do
       %{"user" => %{"login_id" => login_id}} when is_binary(login_id) ->
-        login_id = PersonLogin.normalize(login_id)
+        login_id = PersonLogin.login_id(login_id)
 
         %{
           conn

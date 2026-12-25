@@ -151,7 +151,7 @@ defmodule AppWeb.PersonLoginTest do
 
   test "the pages", %{conn: conn, person: person} do
     {:ok, view, html} = live(conn, ~p"/sign-in")
-    assert html =~ "/auth/user/google"
+    refute html =~ "/auth/user/google"
     assert has_element?(view, "#person-sign-in-form[action='/auth/user/password/sign_in']")
 
     {:ok, view, _} = live(conn, ~p"/sign-in/person/request")

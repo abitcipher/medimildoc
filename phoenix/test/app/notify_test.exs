@@ -116,26 +116,14 @@ defmodule App.NotifyTest do
     assert Delivery.deliver(matrix.id) == :failed
   end
 
-  test "a new account gets the registration confirmation once, not on later sign-ins" do
-    register = fn ->
-      App.Accounts.User
-      |> Ash.Changeset.for_create(
-        :register_with_google,
-        %{
-          user_info: %{"email" => "newcomer@example.test", "name" => "Newcomer", "sub" => "g-1"},
-          oauth_tokens: %{"access_token" => "token", "expires_in" => 3600}
-        },
-        authorize?: false,
-        context: %{strategy: AshAuthentication.Info.strategy!(App.Accounts.User, :google)}
+  test "a new account gets the registration confirmation" do
+    user =
+      Ash.create!(App.Accounts.User, %{email: "newcomer@example.test"},
+        action: :create_account,
+        authorize?: false
       )
-      |> Ash.create!(authorize?: false)
-    end
 
-    user = register.()
     assert [%{event: :registration, channel: :in_app}, %{channel: :email}] = notifications(user)
-
-    register.()
-    assert length(notifications(user)) == 2
   end
 
   test "users manage only their own channels and subscriptions", ctx do

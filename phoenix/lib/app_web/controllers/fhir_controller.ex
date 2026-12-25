@@ -113,7 +113,10 @@ defmodule AppWeb.FhirController do
       "kind" => "instance",
       "fhirVersion" => "5.0.0",
       "format" => ["json"],
-      "implementation" => %{"description" => "HR Admin FHIR read API", "url" => base},
+      "implementation" => %{
+        "description" => "#{AppWeb.Brand.name()} FHIR read API",
+        "url" => base
+      },
       "rest" => [
         %{
           "mode" => "server",

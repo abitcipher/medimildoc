@@ -28,6 +28,8 @@ defmodule AppWeb.UsersLive.Index do
      |> assign(:page_title, gettext("Users"))
      |> assign(:table_id, @table_id)
      |> assign(:editing, nil)
+     |> assign(:new_account, nil)
+     |> assign(:password_link, nil)
      |> load_requests()}
   end
 
@@ -51,6 +53,67 @@ defmodule AppWeb.UsersLive.Index do
 
   def handle_event("cancel_access", _params, socket),
     do: {:noreply, assign(socket, :editing, nil)}
+
+  def handle_event("new_account", _params, socket) do
+    {:noreply,
+     assign(socket,
+       new_account: to_form(%{"email" => "", "name" => "", "role" => "viewer"}, as: :account),
+       password_link: nil,
+       editing: nil
+     )}
+  end
+
+  def handle_event("cancel_account", _params, socket),
+    do: {:noreply, assign(socket, :new_account, nil)}
+
+  def handle_event("create_account", %{"account" => params}, socket) do
+    actor = socket.assigns.current_user
+    role = Enum.find(Access.roles(), :viewer, &(Atom.to_string(&1) == params["role"]))
+    # An administrator's role may need a second approver, as in "Edit access".
+    pending? = role == :admin and Access.second_approval_required?()
+
+    attributes = %{
+      email: String.trim(params["email"] || ""),
+      name: params["name"],
+      role: if(pending?, do: :viewer, else: role)
+    }
+
+    with {:ok, user} <- Ash.create(User, attributes, action: :create_account, actor: actor),
+         pending = %{role: if(pending?, do: role), profiles: []},
+         :ok <- request_approval(user, pending, actor) do
+      {:noreply,
+       socket
+       |> assign(:new_account, nil)
+       |> assign(:password_link, {user, App.Accounts.password_link(user, actor)})
+       |> put_flash(:info, gettext("Account created for %{email}.", email: user.email))
+       |> load_requests()
+       |> Cinder.refresh_table(@table_id)}
+    else
+      {:error, error} ->
+        {:noreply,
+         socket
+         |> assign(:new_account, to_form(params, as: :account))
+         |> put_flash(:error, App.AshErrors.summarize(error))}
+    end
+  end
+
+  def handle_event("password_link", %{"id" => id}, socket) do
+    actor = socket.assigns.current_user
+    user = Ash.get!(User, id, actor: actor)
+
+    if link_allowed?(user, actor) do
+      {:noreply,
+       socket
+       |> assign(:password_link, {user, App.Accounts.password_link(user, actor)})
+       |> assign(new_account: nil, editing: nil)
+       |> Cinder.refresh_table(@table_id)}
+    else
+      {:noreply, socket}
+    end
+  end
+
+  def handle_event("close_link", _params, socket),
+    do: {:noreply, assign(socket, :password_link, nil)}
 
   def handle_event("save_access", params, socket) do
     %{editing: user, current_user: actor} = socket.assigns
@@ -115,6 +178,13 @@ defmodule AppWeb.UsersLive.Index do
       {:error, error} ->
         {:noreply, put_flash(socket, :error, App.AshErrors.summarize(error))}
     end
+  end
+
+  # With second approval on, one administrator must not be able to become
+  # another one through their password.
+  defp link_allowed?(user, actor) do
+    Access.can?(actor, "users.manage") and user.id != actor.id and
+      not (user.role == :admin and Access.second_approval_required?())
   end
 
   defp request_approval(_user, %{role: nil, profiles: []}, _actor), do: :ok
@@ -195,7 +265,7 @@ defmodule AppWeb.UsersLive.Index do
     ~H"""
     <Layouts.app flash={@flash} current_user={@current_user}>
       <div class="mx-auto flex max-w-5xl flex-col gap-4 p-4">
-        <div>
+        <div class="flex flex-wrap items-center justify-between gap-2">
           <h1 class="flex items-center gap-2 text-xl font-semibold">
             {gettext("Users")}
             <.field_description description={
@@ -204,7 +274,18 @@ defmodule AppWeb.UsersLive.Index do
               )
             } />
           </h1>
+          <button
+            type="button"
+            id="new-account"
+            phx-click="new_account"
+            class="btn btn-sm btn-primary"
+          >
+            <.icon name="hero-user-plus" class="size-4" />{gettext("New account")}
+          </button>
         </div>
+
+        <.new_account_panel :if={@new_account} form={@new_account} />
+        <.link_panel :if={@password_link} link={@password_link} />
 
         <section :if={@requests != []} id="access-requests" class="flex flex-col gap-2">
           <h2 class="flex items-center gap-2 font-semibold">
@@ -305,7 +386,7 @@ defmodule AppWeb.UsersLive.Index do
         <.top_pager :if={@view == :users} id={@table_id}>
           <Cinder.collection
             id={@table_id}
-            query={Ash.Query.load(User, [:person, :password_set?, :google?])}
+            query={Ash.Query.load(User, [:person, :password_set?, :google?, :oidc?])}
             actor={@current_user}
           >
             <:col :let={user} field="email" filter sort label={gettext("User")}>
@@ -344,16 +425,19 @@ defmodule AppWeb.UsersLive.Index do
             </:col>
             <:col :let={user} label={gettext("Sign-in")}>
               <div class="flex flex-wrap gap-1">
+                <span :if={user.oidc?} class="badge badge-sm badge-ghost">
+                  {gettext("Company account")}
+                </span>
                 <span :if={user.google?} class="badge badge-sm badge-ghost">Google</span>
                 <span :if={user.login_id && user.password_set?} class="badge badge-sm badge-ghost">
-                  PersonID
+                  {password_name(user)}
                 </span>
                 <span
                   :if={user.login_id && !user.password_set?}
                   class="badge badge-sm badge-ghost opacity-60"
-                  data-float-tip={gettext("Asked for a link, no password set yet")}
+                  data-float-tip={gettext("No password set yet")}
                 >
-                  PersonID…
+                  {password_name(user)}…
                 </span>
               </div>
               <div :if={user.last_sign_in_at} class="mt-0.5 whitespace-nowrap text-xs opacity-60">
@@ -371,6 +455,19 @@ defmodule AppWeb.UsersLive.Index do
               </div>
             </:col>
             <:col :let={user} label="">
+              <button
+                :if={link_allowed?(user, @current_user)}
+                type="button"
+                phx-click="password_link"
+                phx-value-id={user.id}
+                class="tooltip tooltip-left btn btn-ghost btn-sm btn-square"
+                data-tip={gettext("Link to set a password")}
+                aria-label={
+                  gettext("Link to set a password for %{email}", email: to_string(user.email))
+                }
+              >
+                <.icon name="hero-key" class="size-4" />
+              </button>
               <button
                 :if={user.id != @current_user.id}
                 type="button"
@@ -401,6 +498,99 @@ defmodule AppWeb.UsersLive.Index do
         />
       </div>
     </Layouts.app>
+    """
+  end
+
+  # What the password goes with: the e-mail address, or the PersonID.
+  defp password_name(%{login_id: login, email: email}),
+    do: if(to_string(login) == to_string(email), do: gettext("Password"), else: "PersonID")
+
+  attr :form, :any, required: true
+
+  defp new_account_panel(assigns) do
+    assigns =
+      assign(assigns, :roles, Enum.map(Access.roles() -- [:person], &{role_label(&1), &1}))
+
+    ~H"""
+    <section
+      id="new-account-panel"
+      class="rounded-box border border-primary/40 bg-base-200/40 p-4"
+      aria-labelledby="new-account-title"
+    >
+      <h2 id="new-account-title" class="mb-3 font-semibold">{gettext("New account")}</h2>
+      <.form
+        for={@form}
+        id="new-account-form"
+        phx-submit="create_account"
+        class="flex flex-wrap items-end gap-3"
+      >
+        <label class="flex grow flex-col gap-1 text-sm">
+          <span>{gettext("E-mail")}</span>
+          <input
+            type="email"
+            name="account[email]"
+            id="new-account-email"
+            value={@form[:email].value}
+            required
+            autocomplete="off"
+            class="input input-sm w-full"
+          />
+        </label>
+        <label class="flex grow flex-col gap-1 text-sm">
+          <span>{gettext("Name")}</span>
+          <input
+            type="text"
+            name="account[name]"
+            id="new-account-name"
+            value={@form[:name].value}
+            autocomplete="off"
+            class="input input-sm w-full"
+          />
+        </label>
+        <label class="flex flex-col gap-1 text-sm">
+          <span>{gettext("Role")}</span>
+          <select name="account[role]" id="new-account-role" class="select select-sm">
+            {Phoenix.HTML.Form.options_for_select(@roles, @form[:role].value)}
+          </select>
+        </label>
+        <button type="submit" class="btn btn-sm btn-primary">{gettext("Create")}</button>
+        <button type="button" phx-click="cancel_account" class="btn btn-sm btn-ghost">
+          {gettext("Cancel")}
+        </button>
+      </.form>
+    </section>
+    """
+  end
+
+  attr :link, :any, required: true
+
+  defp link_panel(assigns) do
+    {user, url} = assigns.link
+    assigns = assign(assigns, user: user, url: url)
+
+    ~H"""
+    <section
+      id="password-link-panel"
+      class="flex flex-col gap-2 rounded-box border border-success/50 bg-success/5 p-4 text-sm"
+    >
+      <p>
+        {gettext(
+          "Give this link to %{email}: with it they set their password. It works once, for 24 hours, and is shown only now.",
+          email: to_string(@user.email)
+        )}
+      </p>
+      <div class="flex flex-wrap gap-2">
+        <input
+          type="text"
+          id="password-link"
+          readonly
+          value={@url}
+          aria-label={gettext("Link to set a password")}
+          class="input input-sm grow font-mono text-xs"
+        />
+        <button type="button" phx-click="close_link" class="btn btn-sm">{gettext("Close")}</button>
+      </div>
+    </section>
     """
   end
 

@@ -16,7 +16,7 @@ Decisions (user, 2026-10-09):
   administrator grants more as for any account. The setting
   `auth.person_login` switches the whole method off.
 - **What a password session may do:** everything the account's role
-  allows (the same session as after Google sign-in).
+  allows (the same session as after any other sign-in).
 - **What "event logging off" stops:** the general event log and
   publishing. The data-access log (`App.Audit.AccessLog`: who read medical,
   vetting, clearance data, national IDs) is not affected: a sensitive
@@ -105,7 +105,8 @@ nothing is lost. A subscriber declares its own queue and binds it, e.g.
 ## 5. Users and roles (USERS)
 
 `/users` (admin): users with role, profiles, linked person, sign-in
-methods (Google, PersonID) and last sign-in; a "Roles" view with each
+methods (the organisation's service, Google, password) and last sign-in;
+"New account" and a single-use link to set a password; a "Roles" view with each
 base role and access profile, what it allows and who has it.
 
 ## 6. PersonID sign-in (PERSON-LOGIN.1)
@@ -127,12 +128,28 @@ base role and access profile, what it allows and who has it.
   `auth.session.started`/`ended`, `auth.sign_in.failed`/`locked`,
   `accounts.user.created`.
 
+### Other ways to sign in
+
+- An account an administrator makes (`/users`, or `bin/create_admin` on the
+  server) has its e-mail address as `login_id`. Its owner sets the password
+  with a link the administrator passes on (24 hours, once; event
+  `auth.password_link.created`); nobody else knows the password. The
+  address is accepted at sign-in for every account, also after a PersonID
+  has become its `login_id`. The same limits on failures apply.
+- The organisation's own service (OpenID Connect) and Google are switches
+  in Settings (`auth.oidc`, `auth.google`), off by default, and need their
+  client set up on the server. They only let in people who already have an
+  account: the first time by a verified e-mail address, then by the
+  service's own identifier. Name, role and profiles stay as set here.
+- With a second approval required, an administrator cannot make another
+  administrator alone, nor a password link for one.
+
 ## 7. My data (PERSON-LOGIN.2)
 
 `/me` for anyone whose account is linked to a person: their person,
 assignments, records (every category, as the personal FHIR token) and
 own documents. Downloads — PDF, Markdown, JSON — need a fresh
-confirmation: the password (or, for accounts without one, a Google
+confirmation: the password (or, for accounts without one, a new
 sign-in within the last five minutes). Each download is an event
 (`privacy.export.downloaded`), and reading sensitive records writes the
 data-access log as everywhere.

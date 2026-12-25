@@ -84,7 +84,11 @@ config :app, dev_routes: true, token_signing_secret: "5OoFZ0YHhApO6nzS7m9URgecfp
 config :app,
   google_client_id: System.get_env("GOOGLE_CLIENT_ID", "dev-placeholder-client-id"),
   google_client_secret: System.get_env("GOOGLE_CLIENT_SECRET", "dev-placeholder-client-secret"),
-  google_redirect_uri: System.get_env("GOOGLE_REDIRECT_URI", "http://localhost:4000/auth/")
+  google_redirect_uri: System.get_env("GOOGLE_REDIRECT_URI", "http://localhost:4000/auth/"),
+  oidc_base_url: System.get_env("OIDC_ISSUER", "not-configured"),
+  oidc_client_id: System.get_env("OIDC_CLIENT_ID", "not-configured"),
+  oidc_client_secret: System.get_env("OIDC_CLIENT_SECRET", "not-configured"),
+  oidc_redirect_uri: "http://localhost:4000/auth/"
 
 # HMAC secret shared with the Apps Script shim's
 # `SHARED_SECRET` script property (see apps_script/README.md). Dev-only

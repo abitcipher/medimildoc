@@ -8,12 +8,25 @@ defmodule AppWeb.SettingsLive do
   @impl true
   def mount(_params, _session, socket) do
     {:ok,
-     assign(socket,
+     socket
+     |> assign(
        page_title: gettext("Settings"),
        fsdc: App.Settings.fsdc?(),
        max_away: App.Settings.get("leave.max_away_percent"),
        step_days: App.Settings.get("documents.step_days")
-     )}
+     )
+     |> assign_sign_in()}
+  end
+
+  defp assign_sign_in(socket) do
+    assign(socket,
+      oidc: App.Settings.get("auth.oidc") == true,
+      oidc_configured: App.Settings.oidc_configured?(),
+      oidc_label: App.Settings.get("auth.oidc_label"),
+      google: App.Settings.get("auth.google") == true,
+      google_configured: App.Settings.google_configured?(),
+      person_login: App.Settings.get("auth.person_login") == true
+    )
   end
 
   @impl true
@@ -37,6 +50,14 @@ defmodule AppWeb.SettingsLive do
         {:noreply, put_flash(socket, :error, App.AshErrors.summarize(error))}
     end
   end
+
+  def handle_event("toggle_sign_in", %{"key" => key}, socket)
+      when key in ["auth.oidc", "auth.google", "auth.person_login"] do
+    save_sign_in(socket, key, App.Settings.get(key) != true)
+  end
+
+  def handle_event("set_oidc_label", %{"oidc_label" => label}, socket),
+    do: save_sign_in(socket, "auth.oidc_label", label |> String.trim() |> String.slice(0, 40))
 
   # docs/design/leave-calendar.md: the share of a unit that may be away.
   def handle_event("set_max_away", %{"max_away" => value}, socket) do
@@ -68,6 +89,42 @@ defmodule AppWeb.SettingsLive do
       _ ->
         {:noreply, put_flash(socket, :error, gettext("Enter a whole number from 1 to 60."))}
     end
+  end
+
+  defp save_sign_in(socket, key, value) do
+    case App.Settings.put(key, value, socket.assigns.current_user) do
+      :ok -> {:noreply, socket |> assign_sign_in() |> put_flash(:info, gettext("Saved"))}
+      {:error, error} -> {:noreply, put_flash(socket, :error, App.AshErrors.summarize(error))}
+    end
+  end
+
+  attr :id, :string, required: true
+  attr :key, :string, required: true
+  attr :label, :string, required: true
+  attr :help, :string, required: true
+  attr :on, :boolean, required: true
+  attr :missing, :string, default: nil
+
+  defp sign_in_switch(assigns) do
+    ~H"""
+    <div class="flex items-center justify-between gap-4">
+      <div class="min-w-0">
+        <p class="flex items-center gap-2">
+          {@label} <.field_description description={@help} />
+        </p>
+        <p :if={@missing} id={"#{@id}-missing"} class="text-xs opacity-70">{@missing}</p>
+      </div>
+      <input
+        id={@id}
+        type="checkbox"
+        class="toggle toggle-primary"
+        checked={@on}
+        phx-click="toggle_sign_in"
+        phx-value-key={@key}
+        aria-label={@label}
+      />
+    </div>
+    """
   end
 
   @impl true
@@ -121,6 +178,77 @@ defmodule AppWeb.SettingsLive do
             />
             <span>%</span>
           </form>
+        </section>
+        <section
+          id="sign-in-settings"
+          class="flex flex-col gap-3 rounded-box border border-base-300 p-4"
+        >
+          <h2 class="font-medium">{gettext("Signing in")}</h2>
+          <.sign_in_switch
+            id="oidc-toggle"
+            key="auth.oidc"
+            label={gettext("The company's sign-in service")}
+            help={
+              gettext(
+                "A button on the sign-in page for people who already have an account here with the same e-mail address. Names and access stay as set here."
+              )
+            }
+            on={@oidc}
+            missing={
+              if !@oidc_configured,
+                do:
+                  gettext("Not set up on this server: %{names}.",
+                    names: "OIDC_ISSUER, OIDC_CLIENT_ID, OIDC_CLIENT_SECRET"
+                  )
+            }
+          />
+          <form
+            :if={@oidc}
+            id="oidc-label-form"
+            phx-change="set_oidc_label"
+            phx-submit="set_oidc_label"
+            class="flex flex-wrap items-center justify-between gap-2 pl-4 text-sm"
+          >
+            <label for="oidc-label">{gettext("Its name on the button")}</label>
+            <input
+              id="oidc-label"
+              type="text"
+              name="oidc_label"
+              value={@oidc_label}
+              maxlength="40"
+              phx-debounce="600"
+              class="input input-sm w-48"
+            />
+          </form>
+          <.sign_in_switch
+            id="google-toggle"
+            key="auth.google"
+            label="Google"
+            help={
+              gettext(
+                "The same with Google accounts: only for people who already have an account here."
+              )
+            }
+            on={@google}
+            missing={
+              if !@google_configured,
+                do:
+                  gettext("Not set up on this server: %{names}.",
+                    names: "GOOGLE_CLIENT_ID, GOOGLE_CLIENT_SECRET"
+                  )
+            }
+          />
+          <.sign_in_switch
+            id="person-login-toggle"
+            key="auth.person_login"
+            label={gettext("Password links by request")}
+            help={
+              gettext(
+                "People ask for a link to set their password on the sign-in page, with their PersonID or e-mail; it goes to their contact address. When off, only administrators give links."
+              )
+            }
+            on={@person_login}
+          />
         </section>
         <section class="flex flex-wrap items-center justify-between gap-4">
           <div class="min-w-0">

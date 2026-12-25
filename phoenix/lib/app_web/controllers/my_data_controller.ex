@@ -4,7 +4,7 @@ defmodule AppWeb.MyDataController do
   only with the signed token `/me` gives after a fresh confirmation
   (five minutes, this user and format), each one the event
   `hrda.privacy.export.downloaded`. Also the way back to `/me` after
-  confirming by signing in with Google again.
+  confirming by signing in again (accounts without a password).
   """
   use AppWeb, :controller
 
@@ -39,9 +39,11 @@ defmodule AppWeb.MyDataController do
 
   def export(conn, _params), do: redirect(conn, to: ~p"/me")
 
-  def confirm_google(conn, _params) do
+  def confirm_sign_in(conn, _params) do
+    service = if App.Settings.oidc_login?(), do: "oidc", else: "google"
+
     conn
     |> put_session(:return_to, ~p"/me")
-    |> redirect(to: ~p"/auth/user/google")
+    |> redirect(to: "/auth/user/#{service}")
   end
 end

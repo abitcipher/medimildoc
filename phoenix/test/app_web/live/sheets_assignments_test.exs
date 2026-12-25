@@ -367,10 +367,10 @@ defmodule AppWeb.SheetsAssignmentsTest do
 
   test "the top row: the menu with the sheet format, tool icons for the open tab", %{conn: conn} do
     stub_sheets([])
-    {:ok, view, html} = live(conn, ~p"/sheets")
+    {:ok, view, _html} = live(conn, ~p"/sheets")
 
     # No "HR Admin" title and no e-mail row; the e-mail is in the menu.
-    refute html =~ "HR Admin"
+    refute render(view) =~ "HR Admin"
     assert has_element?(view, "#sidebar-menu-menu", "hr@example.com")
     assert has_element?(view, "#menu-help-data")
     # Theme and language: last in the menu, not in the top row.

@@ -36,7 +36,6 @@ if [ ! -f .env ]; then
   log "Creating .env with fresh secrets"
   ( umask 077; cp .env.example .env )
   setv PHX_HOST "$PHX_HOST"
-  setv GOOGLE_REDIRECT_URI "https://$PHX_HOST/auth/"
   setv POSTGRES_PASSWORD "$(openssl rand -hex 32)"
   setv SECRET_KEY_BASE "$(openssl rand -base64 48 | tr -d '\n')"
   setv SHEETS_SHARED_SECRET "$(openssl rand -base64 32 | tr -d '\n')"
@@ -45,12 +44,9 @@ if [ ! -f .env ]; then
   setv RUSTFS_ACCESS_KEY "$(openssl rand -hex 16)"
   setv RUSTFS_SECRET_KEY "$(openssl rand -hex 32)"
   setv RABBITMQ_PASSWORD "$(openssl rand -hex 32)"
-  # Real values come from Google Cloud Console (infra/README.md §3);
-  # until then the app runs but Google sign-in does not work.
-  setv GOOGLE_CLIENT_ID "set-me"
-  setv GOOGLE_CLIENT_SECRET "set-me"
   setv ADMIN_FULL_DATA_ACCESS "false"
   echo "Created infra/.env. Back up CLOAK_KEY off this server."
+  echo "The first administrator: docker compose exec app bin/create_admin E-MAIL"
 fi
 setv IMAGE_TAG "$IMAGE_TAG"
 setv IMAGE_PREFIX "${IMAGE_PREFIX:-medimildoc}"

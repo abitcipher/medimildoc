@@ -3,7 +3,8 @@ defmodule AppWeb.SignInLive do
   Signing in (docs/design/events-and-person-login.md), in place of
   AshAuthentication's generated page:
 
-  - `:sign_in` (`/sign-in`) — Google, and PersonID + password;
+  - `:sign_in` (`/sign-in`) — the organisation's service and Google where
+    switched on (`App.Settings`), and a PersonID or e-mail + password;
   - `:person` (`/sign-in/person`) — PersonID + password only;
   - `:request` (`/sign-in/person/request`) — first sign-in or a forgotten
     password: a PersonID, always the same answer (`App.Accounts.PersonLogin`);
@@ -16,7 +17,8 @@ defmodule AppWeb.SignInLive do
   The password forms post to the strategy's routes
   (`/auth/user/password/sign_in`, `/auth/user/password/reset`); their
   outcome — events, lockout, the session — is `AppWeb.AuthController`.
-  The PersonID parts are hidden while `auth.person_login` is off.
+  Asking for a link is not offered while `auth.person_login` is off; the
+  accounts that have a password still sign in.
   """
   use AppWeb, :live_view
 
@@ -29,6 +31,9 @@ defmodule AppWeb.SignInLive do
     {:ok,
      socket
      |> assign(:person_login?, App.Settings.get("auth.person_login") == true)
+     |> assign(:google?, App.Settings.google_login?())
+     |> assign(:oidc?, App.Settings.oidc_login?())
+     |> assign(:oidc_label, App.Settings.get("auth.oidc_label"))
      |> assign(:ip, if(connected?(socket), do: AppWeb.ClientIp.of_socket(socket)))
      |> assign(:requested?, false)
      |> assign(:trigger?, false)
@@ -90,6 +95,12 @@ defmodule AppWeb.SignInLive do
     <main class="flex min-h-dvh items-center justify-center bg-base-200 p-4">
       <Layouts.flash_group flash={@flash} />
       <div class="w-full max-w-sm rounded-box border border-base-300 bg-base-100 p-6 shadow-sm">
+        <img
+          :if={AppWeb.Brand.logo_path()}
+          src={AppWeb.Brand.logo_path()}
+          alt={AppWeb.Brand.name()}
+          class="mx-auto mb-4 h-24"
+        />
         <h1 class="mb-4 text-xl font-semibold">{@page_title}</h1>
         {render_action(assigns)}
       </div>
@@ -100,12 +111,12 @@ defmodule AppWeb.SignInLive do
   defp render_action(%{live_action: :request} = assigns) do
     ~H"""
     <div :if={not @person_login?} id="person-login-off" class="text-sm">
-      {gettext("Signing in with a PersonID is switched off.")}
+      {gettext("Asking for a password link is switched off. Ask an administrator.")}
     </div>
     <div :if={@person_login? and @requested?} id="request-sent" class="flex flex-col gap-3 text-sm">
       <p>
         {gettext(
-          "If this PersonID can sign in, a link to set the password was sent to the contact address on its record. The link works once, for 30 minutes."
+          "If this account can sign in, a link to set the password was sent to its contact address. The link works once, for 30 minutes."
         )}
       </p>
       <.link navigate={~p"/sign-in/person"} class="link">{gettext("Back to sign-in")}</.link>
@@ -122,15 +133,16 @@ defmodule AppWeb.SignInLive do
         )}
       </p>
       <label class="flex flex-col gap-1 text-sm">
-        <span>{gettext("PersonID")}</span>
+        <span>{gettext("PersonID or e-mail")}</span>
         <input
           type="text"
           name="login_id"
           id="request-login-id"
           required
           autocomplete="username"
-          autocapitalize="characters"
-          class="input w-full font-mono"
+          autocapitalize="none"
+          spellcheck="false"
+          class="input w-full"
         />
       </label>
       <button type="submit" class="btn btn-primary">{gettext("Send the link")}</button>
@@ -189,7 +201,18 @@ defmodule AppWeb.SignInLive do
     ~H"""
     <div class="flex flex-col gap-4">
       <a
-        :if={@live_action == :sign_in}
+        :if={@live_action == :sign_in and @oidc?}
+        href={~p"/auth/user/oidc"}
+        id="sign-in-oidc"
+        class="btn w-full"
+      >
+        <.icon name="hero-building-office" class="size-5" />
+        {if @oidc_label in [nil, ""],
+          do: gettext("Sign in with the company account"),
+          else: gettext("Sign in with %{service}", service: @oidc_label)}
+      </a>
+      <a
+        :if={@live_action == :sign_in and @google?}
         href={~p"/auth/user/google"}
         id="sign-in-google"
         class="btn w-full"
@@ -197,11 +220,13 @@ defmodule AppWeb.SignInLive do
         <.icon name="hero-globe-alt" class="size-5" />
         {gettext("Sign in with Google")}
       </a>
-      <div :if={@live_action == :sign_in and @person_login?} class="divider my-0 text-xs opacity-70">
+      <div
+        :if={@live_action == :sign_in and (@google? or @oidc?)}
+        class="divider my-0 text-xs opacity-70"
+      >
         {gettext("or")}
       </div>
       <.form
-        :if={@person_login?}
         for={%{}}
         as={:user}
         id="person-sign-in-form"
@@ -210,15 +235,16 @@ defmodule AppWeb.SignInLive do
         class="flex flex-col gap-3"
       >
         <label class="flex flex-col gap-1 text-sm">
-          <span>{gettext("PersonID")}</span>
+          <span>{gettext("PersonID or e-mail")}</span>
           <input
             type="text"
             name="user[login_id]"
             id="sign-in-login-id"
             required
             autocomplete="username"
-            autocapitalize="characters"
-            class="input w-full font-mono"
+            autocapitalize="none"
+            spellcheck="false"
+            class="input w-full"
           />
         </label>
         <label class="flex flex-col gap-1 text-sm">
@@ -232,13 +258,18 @@ defmodule AppWeb.SignInLive do
             class="input w-full"
           />
         </label>
-        <button type="submit" class="btn btn-primary">{gettext("Sign in with PersonID")}</button>
-        <.link navigate={~p"/sign-in/person/request"} id="request-link" class="link text-sm">
+        <button type="submit" class="btn btn-primary">{gettext("Sign in")}</button>
+        <.link
+          :if={@person_login?}
+          navigate={~p"/sign-in/person/request"}
+          id="request-link"
+          class="link text-sm"
+        >
           {gettext("First sign-in or forgot the password?")}
         </.link>
       </.form>
       <.link
-        :if={@live_action == :person}
+        :if={@live_action == :person and (@google? or @oidc?)}
         navigate={~p"/sign-in"}
         class="link text-sm"
       >

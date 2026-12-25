@@ -1,7 +1,8 @@
 defmodule AppWeb.AuthController do
   @moduledoc """
   Handles the outcome of every `AshAuthentication.Phoenix` auth route
-  (`/auth/user/google`, `/auth/user/password/...`, `/sign-out`) —
+  (`/auth/user/google`, `/auth/user/oidc`, `/auth/user/password/...`,
+  `/sign-out`) —
   installer-generated, extended for docs/design/events-and-person-login.md:
 
   - every sign-in, failure and sign-out is an access event
@@ -20,6 +21,8 @@ defmodule AppWeb.AuthController do
 
   alias App.Accounts.{PersonLogin, Throttle}
   alias App.Search.Digest
+
+  require Logger
 
   @login_limit 5
   @ip_limit 30
@@ -111,7 +114,7 @@ defmodule AppWeb.AuthController do
       locked(conn)
     else
       conn
-      |> put_flash(:error, gettext("Wrong PersonID or password."))
+      |> put_flash(:error, gettext("Wrong sign-in name or password."))
       |> redirect(to: ~p"/sign-in/person")
     end
   end
@@ -132,17 +135,49 @@ defmodule AppWeb.AuthController do
     |> redirect(to: ~p"/sign-in/person/request")
   end
 
-  def failure(conn, activity, _reason) do
+  def failure(conn, activity, reason) do
+    # Why it failed is for the server's log only.
+    Logger.warning("sign-in with #{method(activity)} refused: #{explain(reason)}")
+    silent? = silent?(reason)
+
     App.EventLog.emit("hrda.auth.sign_in.failed", %{
       method: method(activity),
-      reason: "provider_error",
+      reason: if(silent?, do: "provider_silent", else: "provider_error"),
       ip: AppWeb.ClientIp.of(conn)
     })
 
-    conn
-    |> put_flash(:error, gettext("Sign-in failed. Please try again."))
-    |> redirect(to: ~p"/sign-in")
+    message =
+      if silent? do
+        gettext(
+          "The sign-in service does not answer. Try again in a minute, or sign in with your password here."
+        )
+      else
+        # The same answer whatever failed, so it does not tell which accounts exist.
+        gettext(
+          "You could not be signed in. Ask an administrator whether you have an account here."
+        )
+      end
+
+    conn |> put_flash(:error, message) |> redirect(to: ~p"/sign-in")
   end
+
+  # The service is down or restarting, so the person's account is not the question.
+  defp silent?(%Assent.ServerUnreachableError{}), do: true
+  defp silent?(%{response: %{status: status}}) when status >= 500, do: true
+  defp silent?(%{caused_by: cause}), do: silent?(cause)
+  defp silent?(%{error: error}), do: silent?(error)
+  defp silent?(%{errors: errors}) when is_list(errors), do: Enum.any?(errors, &silent?/1)
+  defp silent?(_reason), do: false
+
+  # Without the values: a refused sign-in's error may carry tokens.
+  defp explain(%{caused_by: %{} = cause}) when not is_struct(cause),
+    do: explain(cause[:error] || cause[:message] || cause)
+
+  defp explain(%{errors: [_ | _] = errors}), do: Enum.map_join(errors, "; ", &explain/1)
+  defp explain(%{message: message}) when is_binary(message), do: message
+  defp explain(message) when is_binary(message), do: message
+  defp explain(%struct{}), do: inspect(struct)
+  defp explain(_reason), do: "no reason given"
 
   def sign_out(conn, _params) do
     return_to = get_session(conn, :return_to) || ~p"/"
@@ -173,11 +208,12 @@ defmodule AppWeb.AuthController do
   defp login_digest(conn) do
     conn.params
     |> get_in(["user", "login_id"])
-    |> PersonLogin.normalize()
+    |> PersonLogin.login_id()
     |> Digest.digest()
   end
 
-  # The sign-in method in access events: Google, or PersonID + password.
+  # The sign-in method in access events: google, oidc (the organisation's
+  # service), or a password (PersonID or e-mail).
   defp method({:password, _phase}), do: "person_id"
   defp method({strategy, _phase}), do: to_string(strategy)
   defp method(_activity), do: "unknown"

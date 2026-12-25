@@ -27,7 +27,7 @@
     "severity": "notice",
     "publish": true,
     "data": ["method", "ip"],
-    "description": "A user signed in. method: google | person_id."
+    "description": "A user signed in. method: google | oidc (the organisation's service) | person_id (a password, with a PersonID or e-mail)."
   },
   "hrda.auth.session.ended": {
     "severity": "info",
@@ -39,7 +39,7 @@
     "severity": "warning",
     "publish": true,
     "data": ["method", "reason", "ip", "login_digest"],
-    "description": "A sign-in failed. reason: bad_credentials | locked | bad_link (expired or used set-password link) | provider_error. login_digest: HMAC of the attempted PersonID."
+    "description": "A sign-in failed. reason: bad_credentials | locked | bad_link (expired or used set-password link) | provider_error | provider_silent (the service did not answer). login_digest: HMAC of the attempted PersonID."
   },
   "hrda.auth.sign_in.locked": {
     "severity": "critical",
@@ -57,7 +57,13 @@
     "severity": "notice",
     "publish": true,
     "data": ["ip"],
-    "description": "A user set their password through the e-mailed link."
+    "description": "A user set their password through a single-use link."
+  },
+  "hrda.auth.password_link.created": {
+    "severity": "notice",
+    "publish": true,
+    "data": [],
+    "description": "An administrator (or the server's command line) made a single-use link with which the user sets their password."
   },
   "hrda.auth.confirmation.succeeded": {
     "severity": "info",
@@ -75,7 +81,7 @@
     "severity": "notice",
     "publish": true,
     "data": ["method", "role"],
-    "description": "An account was created: by a first Google sign-in, or for a person asking to sign in with their PersonID."
+    "description": "An account was created. method: administrator (on the Users page or the server's command line) | person_id (a person asked to sign in with their PersonID)."
   },
   "hrda.accounts.access.changed": {
     "severity": "notice",

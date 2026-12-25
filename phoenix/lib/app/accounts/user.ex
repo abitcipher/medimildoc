@@ -1,8 +1,9 @@
 defmodule App.Accounts.User do
   @moduledoc """
   A user of the standalone forms UI (`/people`, `/organizations`,
-  `/positions`): Google OAuth, three-tier `role`
-  (`:admin`/`:hr`/`:viewer`). Unrelated to `App.SheetsToken`:
+  `/positions`): signs in with a password (PersonID or e-mail), and, where
+  switched on, through the organisation's service or Google; three-tier
+  `role` (`:admin`/`:hr`/`:viewer`). Unrelated to `App.SheetsToken`:
   that HMAC token authenticates the *embedded* `/sheets` LiveView
   session inside the Google Sheets sidebar, a completely different trust
   boundary with no login screen at all (identity comes from
@@ -28,6 +29,8 @@ defmodule App.Accounts.User do
     authorizers: [Ash.Policy.Authorizer],
     extensions: [AshAuthentication]
 
+  require Ash.Query
+
   alias App.Accounts.UiPreferences
 
   postgres do
@@ -47,14 +50,14 @@ defmodule App.Accounts.User do
 
     # Any signed-in user can read the user list (needed to render e.g. a
     # manager's name next to a Person) — but only an admin can change
-    # anyone's role. `register_with_google`'s own create
-    # is handled entirely by the bypass above (no actor exists yet during
-    # OAuth), so it's never subject to this block.
+    # anyone's role. The sign-in strategies' own creates are handled
+    # entirely by the bypass above (no actor exists yet), so they are never
+    # subject to this block.
     policy action_type(:read) do
       authorize_if actor_present()
     end
 
-    policy action(:update_access) do
+    policy action([:create_account, :update_access]) do
       authorize_if {App.Access.Checks.HasPermission, permission: "users.manage"}
     end
 
@@ -85,6 +88,24 @@ defmodule App.Accounts.User do
         client_secret App.Secrets
         redirect_uri App.Secrets
         identity_resource App.Accounts.UserIdentity
+        trust_email_verified? true
+        registration_enabled? true
+      end
+
+      # The organisation's own sign-in service (OpenID Connect; Kanidm signs
+      # with ES256). Its administrators set the addresses: a verified one
+      # links to the account here (App.Accounts.Changes.ExternalSignIn).
+      oidc do
+        client_id App.Secrets
+        client_secret App.Secrets
+        base_url App.Secrets
+        redirect_uri App.Secrets
+        authorization_params scope: "email profile"
+        code_verifier true
+        id_token_signed_response_alg "ES256"
+        identity_resource App.Accounts.UserIdentity
+        trust_email_verified? true
+        registration_enabled? true
       end
 
       # docs/design/events-and-person-login.md: PersonID + password. No
@@ -145,9 +166,10 @@ defmodule App.Accounts.User do
       constraints items: [one_of: App.Access.profiles()]
     end
 
-    # docs/design/events-and-person-login.md: the linked person's
-    # PersonID, the sign-in name for a password; set by
-    # App.Accounts.PersonLogin, never by a form.
+    # docs/design/events-and-person-login.md: the sign-in name for a
+    # password — the linked person's PersonID (App.Accounts.PersonLogin), or
+    # the e-mail address of an account an administrator made. The address
+    # is accepted at sign-in either way (PersonLogin.login_id/1).
     attribute :login_id, :ci_string do
       allow_nil? true
       public? true
@@ -196,30 +218,54 @@ defmodule App.Accounts.User do
       prepare AshAuthentication.Preparations.FilterBySubject
     end
 
-    # Handles both first-time registration and every subsequent sign-in via
-    # Google (upsert on the verified email) — per the AshAuthentication
-    # Google tutorial. `user_info`/`oauth_tokens` are supplied by the
-    # strategy itself, not client input.
+    # Sign-in with Google and through the organisation's service: an upsert
+    # on the e-mail only because the strategies need one — the change lets
+    # existing accounts through, unchanged. `user_info`/`oauth_tokens` come
+    # from the strategy, not from the client.
     create :register_with_google do
-      argument :user_info, :map, allow_nil?: false
-      argument :oauth_tokens, :map, allow_nil?: false
+      argument :user_info, :map, allow_nil?: false, sensitive?: true
+      argument :oauth_tokens, :map, allow_nil?: false, sensitive?: true
       upsert? true
       upsert_identity :unique_email
+      upsert_fields [:name]
 
+      change {App.Accounts.Changes.ExternalSignIn, strategy: :google}
       change AshAuthentication.GenerateTokenChange
       # Persists the provider's iss/sub identity claims (App.Accounts.UserIdentity).
       change AshAuthentication.Strategy.OAuth2.IdentityChange
-      # The registration confirmation for a new account (App.Notify).
-      change App.Notify.Changes.Registration
+    end
+
+    create :register_with_oidc do
+      argument :user_info, :map, allow_nil?: false, sensitive?: true
+      argument :oauth_tokens, :map, allow_nil?: false, sensitive?: true
+      upsert? true
+      upsert_identity :unique_email
+      upsert_fields [:name]
+
+      change {App.Accounts.Changes.ExternalSignIn, strategy: :oidc}
+      change AshAuthentication.GenerateTokenChange
+      change AshAuthentication.Strategy.OAuth2.IdentityChange
+    end
+
+    # An account made by an administrator (users.manage) or on the server
+    # (App.Release.create_admin). It signs in with its e-mail address; the
+    # password is set through App.Accounts.password_link/1.
+    create :create_account do
+      accept [:email, :name, :role]
+
+      validate match(:email, ~r/^[^\s@]+@[^\s@]+\.[^\s@]+$/),
+        message: "must be an e-mail address"
 
       change fn changeset, _context ->
-        user_info = Ash.Changeset.get_argument(changeset, :user_info)
-
-        Ash.Changeset.change_attributes(changeset, %{
-          email: Map.get(user_info, "email"),
-          name: Map.get(user_info, "name")
-        })
+        Ash.Changeset.change_attribute(
+          changeset,
+          :login_id,
+          Ash.Changeset.get_attribute(changeset, :email)
+        )
       end
+
+      # The confirmation to the new account (App.Notify), and the event.
+      change App.Notify.Changes.Registration
     end
 
     # users.manage only (see policies above) — the one seam for changing
@@ -312,9 +358,15 @@ defmodule App.Accounts.User do
   end
 
   aggregates do
-    # Signed in with Google at least once (an identity from the provider).
+    # Signed in at least once with Google, or through the organisation's service.
     exists :google?, :identities do
       public? true
+      filter expr(strategy == "google")
+    end
+
+    exists :oidc?, :identities do
+      public? true
+      filter expr(strategy == "oidc")
     end
   end
 
@@ -323,5 +375,13 @@ defmodule App.Accounts.User do
     calculate :password_set?, :boolean, expr(not is_nil(hashed_password)) do
       public? true
     end
+  end
+
+  @doc "The account with this e-mail address, or nil (asked as the system)."
+  @spec by_email(String.t()) :: Ash.Resource.Record.t() | nil
+  def by_email(email) do
+    __MODULE__
+    |> Ash.Query.filter(email == ^String.trim(email))
+    |> Ash.read_one!(authorize?: false)
   end
 end

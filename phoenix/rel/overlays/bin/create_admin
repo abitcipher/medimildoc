@@ -1,0 +1,8 @@
+#!/bin/sh
+# An administrator's account:  bin/create_admin E-MAIL [NAME]
+# Prints a link with which they set their password (works once, for 24 hours). For an account that
+# exists already: makes it an administrator again and prints a new link.
+set -eu
+cd -P -- "$(dirname -- "$0")"
+[ $# -ge 1 ] || { sed -n '2,4s/^# \{0,1\}//p' create_admin >&2; exit 2; }
+ADMIN_EMAIL="$1" ADMIN_NAME="${2:-}" exec ./app eval 'App.Release.create_admin()'

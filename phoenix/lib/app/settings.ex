@@ -31,7 +31,12 @@ defmodule App.Settings do
     "events.logging" => true,
     "events.publishing" => false,
     # signing in with a PersonID and a password.
-    "auth.person_login" => true
+    "auth.person_login" => true,
+    # signing in with Google, and through the organisation's own service
+    # (OpenID Connect) with the name its button shows.
+    "auth.google" => false,
+    "auth.oidc" => false,
+    "auth.oidc_label" => ""
   }
 
   @spec keys() :: [String.t()]
@@ -85,6 +90,24 @@ defmodule App.Settings do
         error
     end
   end
+
+  @doc "Sign-in with Google offered: switched on, and its client is set up on the server."
+  @spec google_login?() :: boolean()
+  def google_login?, do: get("auth.google") == true and google_configured?()
+
+  @doc "Sign-in through the organisation's service offered: switched on, and set up on the server."
+  @spec oidc_login?() :: boolean()
+  def oidc_login?, do: get("auth.oidc") == true and oidc_configured?()
+
+  @spec google_configured?() :: boolean()
+  def google_configured?, do: configured?([:google_client_id, :google_client_secret])
+
+  @spec oidc_configured?() :: boolean()
+  def oidc_configured?,
+    do: configured?([:oidc_base_url, :oidc_client_id, :oidc_client_secret])
+
+  defp configured?(keys),
+    do: Enum.all?(keys, &(Application.get_env(:app, &1) not in [nil, "", "not-configured"]))
 
   @doc "FSDC on? (`fsdc.enabled`), unless switched off for this process (`without_fsdc/1`)."
   @spec fsdc?() :: boolean()

@@ -22,6 +22,8 @@ defmodule AppWeb.Router do
     plug :load_from_session
     # PersonID as stored, for the password sign-in (docs/design/events-and-person-login.md).
     plug AppWeb.Plugs.NormalizeLoginId
+    # Google and the organisation's service only while switched on.
+    plug AppWeb.Plugs.ExternalLogin
   end
 
   # JSON for the app's own pages (reference data for pickers): the browser
@@ -229,21 +231,16 @@ defmodule AppWeb.Router do
     get "/exports/disposal-act.pdf", ExportController, :disposal_act
     # Own data downloads, with the token /me gives (docs/design/events-and-person-login.md).
     get "/me/export/:format", MyDataController, :export
-    get "/me/confirm-google", MyDataController, :confirm_google
+    get "/me/confirm-sign-in", MyDataController, :confirm_sign_in
+    # This installation's logo.
+    get "/brand/logo", BrandController, :logo
     auth_routes AuthController, App.Accounts.User, path: "/auth"
 
     sign_out_route AuthController, "/sign-out",
       overrides: [AppWeb.AuthOverrides, AshAuthentication.Phoenix.Overrides.Default]
 
-    # Only the Google strategy is configured on App.Accounts.User
-    # "just authenticated vs not", no password/magic-link/
-    # confirmation strategies), so `sign_in_route` needs neither
-    # `register_path`/`reset_path` (password-strategy-only options) nor the
-    # `reset_route`/`confirm_route`/`magic_sign_in_route` macros below it in
-    # the installer's default template — those reference strategies this
-    # resource doesn't have and were removed rather than left as dead routes.
-    # Our own page (docs/design/events-and-person-login.md): Google, and
-    # PersonID + password.
+    # Our own page (docs/design/events-and-person-login.md): a PersonID or
+    # e-mail with a password, the organisation's service and Google.
     sign_in_route auth_routes_prefix: "/auth",
                   live_view: AppWeb.SignInLive,
                   on_mount: [{AppWeb.LocaleHook, :default}, {AppWeb.LiveUserAuth, :live_no_user}],

@@ -55,7 +55,11 @@ config :app,
   google_client_secret: "test-client-secret",
   # Trailing "/" and the router's "/auth" prefix both required — see
   # config/dev.exs's comment.
-  google_redirect_uri: "http://localhost:4002/auth/"
+  google_redirect_uri: "http://localhost:4002/auth/",
+  oidc_base_url: System.get_env("OIDC_ISSUER", "not-configured"),
+  oidc_client_id: System.get_env("OIDC_CLIENT_ID", "not-configured"),
+  oidc_client_secret: System.get_env("OIDC_CLIENT_SECRET", "not-configured"),
+  oidc_redirect_uri: "http://localhost:4002/auth/"
 
 # IHDS answers from the real seed files through a plug
 # (test/support/ihds_stub.ex), so pages show real country names in tests.

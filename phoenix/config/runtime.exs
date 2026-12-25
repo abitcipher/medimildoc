@@ -176,7 +176,8 @@ if config_env() == :prod do
       System.get_env("TOKEN_SIGNING_SECRET") ||
         raise("Missing environment variable `TOKEN_SIGNING_SECRET`!")
 
-  # Google OAuth for the standalone forms UI (App.Accounts.User) — from
+  # Optional: Google OAuth (App.Accounts.User), used once an administrator
+  # switches it on in Settings — from
   # Google Cloud Console (APIs & Services -> Credentials). GOOGLE_REDIRECT_URI
   # is this deploy's own https://<host>/auth/ (the *base*, including the
   # router's "/auth" prefix and a trailing slash — see config/dev.exs's
@@ -184,15 +185,24 @@ if config_env() == :prod do
   # user/google/callback itself, and the resulting full URL is what goes
   # in Google Cloud Console's "Authorized redirect URIs".
   config :app,
-    google_client_id:
-      System.get_env("GOOGLE_CLIENT_ID") ||
-        raise("Missing environment variable `GOOGLE_CLIENT_ID`!"),
-    google_client_secret:
-      System.get_env("GOOGLE_CLIENT_SECRET") ||
-        raise("Missing environment variable `GOOGLE_CLIENT_SECRET`!"),
-    google_redirect_uri:
-      System.get_env("GOOGLE_REDIRECT_URI") ||
-        raise("Missing environment variable `GOOGLE_REDIRECT_URI`!")
+    google_client_id: env.("GOOGLE_CLIENT_ID") || "not-configured",
+    google_client_secret: env.("GOOGLE_CLIENT_SECRET") || "not-configured",
+    google_redirect_uri: env.("GOOGLE_REDIRECT_URI") || "https://#{host}/auth/"
+
+  # Sign-in through the organisation's own service (OpenID Connect).
+  # OIDC_ISSUER is its address for this client (Kanidm:
+  # https://<host>/oauth2/openid/<client>); the redirect address to allow
+  # there is https://<PHX_HOST>/auth/user/oidc/callback.
+  config :app,
+    oidc_base_url: env.("OIDC_ISSUER") || "not-configured",
+    oidc_client_id: env.("OIDC_CLIENT_ID") || "not-configured",
+    oidc_client_secret: env.("OIDC_CLIENT_SECRET") || "not-configured",
+    oidc_redirect_uri: "https://#{host}/auth/"
+
+  # The product's name and logo on this installation (AppWeb.Brand).
+  config :app, AppWeb.Brand,
+    name: env.("BRAND_NAME"),
+    logo_file: env.("BRAND_LOGO_FILE")
 
   # ## SSL Support
   #
